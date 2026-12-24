@@ -12,6 +12,11 @@ export default async function handler(req, res) {
 
     await redisSet(`oauth:state:${state}`, "valid", 600);
 
+    res.setHeader(
+      "Set-Cookie",
+      `mf_oauth_state=${state}; HttpOnly; Secure; SameSite=Lax; Path=/api/oauth; Max-Age=600`
+    );
+
     const params = new URLSearchParams({
       client_id: process.env.GOOGLE_CLIENT_ID,
       redirect_uri: process.env.GOOGLE_REDIRECT_URI,
