@@ -1,0 +1,1018 @@
+
+/* =====================================
+   MYFINANCE - MOTOR DEL DASHBOARD
+===================================== */
+
+// CONFIGURACIÓN GENERAL
+let financialData = {
+    budgets: [],
+    movements: [],
+    provisions: [],
+    netWorth: []
+};
+
+let netWorthChart = null;
+let selectedProvisionName = null;
+
+const currencyFormatter = new Intl.NumberFormat("es-MX", {
+    style: "currency",
+    currency: "MXN",
+    maximumFractionDigits: 2
+});
+
+function formatMoney(value) {
+    return currencyFormatter.format(Number(value) || 0);
+}
+
+function parseNumber(value) {
+    if (typeof value === "number") return value;
+
+    if (value === null || value === undefined || value === "") {
+        return 0;
+    }
+
+    const number = Number(
+        String(value).replace(/[$,\s]/g, "")
+    );
+
+    return Number.isFinite(number) ? number : 0;
+}
+
+// FECHAS
+function parseDate(value) {
+    if (value instanceof Date && !isNaN(value)) {
+        return new Date(
+            value.getFullYear(),
+            value.getMonth(),
+            value.getDate()
+        );
+    }
+
+    if (typeof value === "number") {
+        const parsed = XLSX.SSF.parse_date_code(value);
+
+        if (parsed) {
+            return new Date(parsed.y, parsed.m - 1, parsed.d);
+        }
+    }
+
+    if (typeof value === "string") {
+        const text = value.trim();
+
+        let match = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+
+        if (match) {
+            return new Date(
+                Number(match[1]),
+                Number(match[2]) - 1,
+                Number(match[3])
+            );
+        }
+
+        match = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+
+        if (match) {
+            return new Date(
+                Number(match[3]),
+                Number(match[2]) - 1,
+                Number(match[1])
+            );
+        }
+
+        const fallback = new Date(text);
+
+        if (!isNaN(fallback)) {
+            return new Date(
+                fallback.getFullYear(),
+                fallback.getMonth(),
+                fallback.getDate()
+            );
+        }
+    }
+
+    return null;
+}
+
+function getMonthKey(date) {
+    if (!date) return "";
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+
+    return `${year}-${month}`;
+}
+
+function getSelectedMonth() {
+    return document.getElementById("selected-month").value;
+}
+
+function getMonthStart(month) {
+    const [year, monthNumber] = month.split("-").map(Number);
+    return new Date(year, monthNumber - 1, 1);
+}
+
+function getMonthEnd(month) {
+    const [year, monthNumber] = month.split("-").map(Number);
+
+    return new Date(
+        year,
+        monthNumber,
+        0,
+        23,
+        59,
+        59,
+        999
+    );
+}
+
+// NORMALIZAR CATEGORÍAS
+function normalizeCategory(value) {
+    return String(value || "")
+        .trim()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+}
+
+function isLoanCategory(category) {
+    return normalizeCategory(category) === "prestamos";
+}
+
+// IMPORTACIÓN DEL EXCEL
+document.getElementById("excel-file").addEventListener(
+    "change",
+    async function(event) {
+        const file = event.target.files[0];
+
+        if (!file) return;
+
+        try {
+            const buffer = await file.arrayBuffer();
+
+            const workbook = XLSX.read(buffer, {
+                type: "array",
+                cellDates: true
+            });
+
+            const requiredSheets = [
+                "Presupuestos",
+                "Provisiones",
+                "Patrimonio",
+                "Movimientos"
+            ];
+
+            const missingSheets = requiredSheets.filter(
+                name => !workbook.SheetNames.includes(name)
+            );
+
+            if (missingSheets.length > 0) {
+                throw new Error(
+                    "Faltan estas hojas: " + missingSheets.join(", ")
+                );
+            }
+
+            function readSheet(name) {
+                return XLSX.utils.sheet_to_json(
+                    workbook.Sheets[name],
+                    {
+                        defval: "",
+                        raw: true
+                    }
+                );
+            }
+
+            const budgetsRaw = readSheet("Presupuestos");
+            const provisionsRaw = readSheet("Provisiones");
+            const netWorthRaw = readSheet("Patrimonio");
+            const movementsRaw = readSheet("Movimientos");
+
+            financialData.budgets = budgetsRaw.map(row => ({
+                month: String(row.Mes).trim(),
+                category: String(row["Categoría"]).trim(),
+                budget: parseNumber(row.Presupuesto)
+            })).filter(row => row.month && row.category);
+
+            financialData.provisions = provisionsRaw.map(row => ({
+                date: parseDate(row.Fecha),
+                name: String(row["Provisión"]).trim(),
+                type: String(row.Tipo).trim(),
+                amount: parseNumber(row.Importe)
+            })).filter(row => row.date && row.name);
+
+            financialData.netWorth = netWorthRaw.map(row => ({
+                date: parseDate(row.Fecha),
+                assets: parseNumber(row.Activos),
+                liabilities: parseNumber(row.Pasivos),
+                provisions: parseNumber(row.Provisiones)
+            })).filter(row => row.date);
+
+            financialData.movements = movementsRaw.map(row => ({
+                date: parseDate(row.Fecha),
+                category: String(row["Categoría"]).trim(),
+                description: String(row["Descripción"]).trim(),
+                amount: parseNumber(row.Importe)
+            })).filter(row => row.date && row.category);
+
+            selectedProvisionName = null;
+
+            updateDashboard();
+
+            document.getElementById("import-status").textContent =
+                `Archivo cargado: ${file.name}`;
+
+        } catch (error) {
+            alert("No se pudo importar el Excel: " + error.message);
+
+            document.getElementById("import-status").textContent =
+                "Error al importar el archivo.";
+        }
+    }
+);
+
+// RESUMEN RÁPIDO Y PRESUPUESTOS
+function updateBudgets() {
+    const month = getSelectedMonth();
+
+    const budgets = financialData.budgets.filter(
+        item => item.month === month
+    );
+
+    const allMovements = financialData.movements.filter(
+        item => getMonthKey(item.date) === month
+    );
+
+    // SELECTOR DE PRÉSTAMOS
+    const loanToggle = document.getElementById("loan-toggle");
+    const includeLoans = loanToggle ? loanToggle.checked : false;
+
+    // Movimientos considerados para el resumen rápido
+    const summaryMovements = includeLoans
+        ? allMovements
+        : allMovements.filter(item => !isLoanCategory(item.category));
+
+    const totalBudget = budgets.reduce(
+        (sum, item) => sum + item.budget,
+        0
+    );
+
+    const totalSpent = summaryMovements.reduce(
+        (sum, item) => sum + item.amount,
+        0
+    );
+
+    const totalAvailable = totalBudget - totalSpent;
+
+    const budgetUsage = totalBudget > 0
+        ? (totalSpent / totalBudget) * 100
+        : 0;
+
+    document.getElementById("total-budget").textContent =
+        formatMoney(totalBudget);
+
+    document.getElementById("total-spent").textContent =
+        formatMoney(totalSpent);
+
+    const availableElement = document.getElementById("total-available");
+
+    availableElement.textContent = formatMoney(totalAvailable);
+    availableElement.classList.toggle("negative", totalAvailable < 0);
+
+    const usageElement = document.getElementById("budget-usage");
+
+    if (usageElement) {
+        usageElement.textContent = `${budgetUsage.toFixed(1)}%`;
+        usageElement.classList.toggle("negative", budgetUsage > 100);
+    }
+
+    // PRESUPUESTO POR CATEGORÍA
+    // Siempre aparecen todas las categorías,
+    // independientemente del selector de préstamos.
+
+    const list = document.getElementById("budget-list");
+
+    const categories = [...new Set([
+        ...budgets.map(item => item.category),
+        ...allMovements.map(item => item.category)
+    ])];
+
+    if (categories.length === 0) {
+        list.innerHTML = `
+            <div class="empty-state">
+                Sin movimientos este mes.
+            </div>
+        `;
+        return;
+    }
+
+    const categoryData = categories.map(category => {
+        const budget = budgets
+            .filter(item => item.category === category)
+            .reduce((sum, item) => sum + item.budget, 0);
+
+        const spent = allMovements
+            .filter(move => move.category === category)
+            .reduce((sum, move) => sum + move.amount, 0);
+
+        const available = budget - spent;
+        const excess = Math.max(spent - budget, 0);
+
+        const hasBudget = budget > 0;
+        const isExceeded = hasBudget && spent > budget;
+        const hasNoBudget = !hasBudget && spent > 0;
+
+        let percentage = 0;
+        let status = "green";
+
+        if (hasNoBudget) {
+            percentage = 100;
+            status = "red";
+        } else if (hasBudget) {
+            percentage = Math.min(
+                (spent / budget) * 100,
+                100
+            );
+
+            if (percentage >= 100) {
+                status = "red";
+            } else if (percentage >= 75) {
+                status = "yellow";
+            }
+        }
+
+        return {
+            category,
+            budget,
+            spent,
+            available,
+            excess,
+            hasBudget,
+            isExceeded,
+            hasNoBudget,
+            percentage,
+            status
+        };
+    });
+
+    // Primero excedidas por mayor exceso.
+    // Después, las demás por mayor gasto.
+    categoryData.sort((a, b) => {
+        if (a.isExceeded && !b.isExceeded) return -1;
+        if (!a.isExceeded && b.isExceeded) return 1;
+
+        if (a.isExceeded && b.isExceeded) {
+            return b.excess - a.excess;
+        }
+
+        return b.spent - a.spent;
+    });
+
+    list.innerHTML = categoryData.map(item => `
+        <div class="budget-item">
+
+            <div class="item-top">
+                <span class="item-name">
+                    ${escapeHTML(item.category)}
+                </span>
+
+                <span class="item-amount">
+                    <strong class="${
+                        item.isExceeded || item.hasNoBudget
+                            ? "negative"
+                            : ""
+                    }">
+                        ${
+                            item.hasBudget
+                                ? formatMoney(item.available)
+                                : formatMoney(item.spent)
+                        }
+                    </strong>
+
+                    <span class="item-subtitle">
+                        ${
+                            item.hasBudget
+                                ? "disponible"
+                                : "sin presupuesto"
+                        }
+                    </span>
+                </span>
+            </div>
+
+            <div class="progress-track">
+                <div
+                    class="progress-fill ${item.status}"
+                    style="width: ${item.percentage}%"
+                ></div>
+            </div>
+
+            <div class="item-top">
+                <span class="item-subtitle">
+                    ${formatMoney(item.spent)} gastados
+                </span>
+
+                <span class="item-subtitle">
+                    ${
+                        item.hasBudget
+                            ? formatMoney(item.budget) + " presupuesto"
+                            : "No asignado"
+                    }
+                </span>
+            </div>
+
+            ${
+                item.isExceeded
+                    ? `
+                        <span class="item-subtitle negative">
+                            Exceso: ${formatMoney(item.excess)}
+                        </span>
+                    `
+                    : ""
+            }
+
+        </div>
+    `).join("");
+}
+
+// PROVISIONES
+function updateProvisions() {
+    const month = getSelectedMonth();
+
+    if (!month) return;
+
+    const monthStart = getMonthStart(month);
+    const monthEnd = getMonthEnd(month);
+
+    const movementsUntilMonthEnd = financialData.provisions.filter(
+        item => item.date <= monthEnd
+    );
+
+    const monthMovements = financialData.provisions.filter(
+        item =>
+            item.date >= monthStart &&
+            item.date <= monthEnd
+    );
+
+    const names = [...new Set(
+        movementsUntilMonthEnd.map(item => item.name)
+    )];
+
+    const provisionBalances = names.map(name => {
+        const historicalItems = movementsUntilMonthEnd.filter(
+            item => item.name === name
+        );
+
+        const currentMonthItems = monthMovements.filter(
+            item => item.name === name
+        );
+
+        const balance = historicalItems.reduce((sum, item) => {
+            if (
+                item.type === "Saldo inicial" ||
+                item.type === "Aportación"
+            ) {
+                return sum + item.amount;
+            }
+
+            if (item.type === "Compra") {
+                return sum - item.amount;
+            }
+
+            return sum;
+        }, 0);
+
+        const contributions = currentMonthItems
+            .filter(item => item.type === "Aportación")
+            .reduce((sum, item) => sum + item.amount, 0);
+
+        const purchases = currentMonthItems
+            .filter(item => item.type === "Compra")
+            .reduce((sum, item) => sum + item.amount, 0);
+
+        return {
+            name,
+            balance,
+            contributions,
+            purchases
+        };
+    });
+
+    // Orden ascendente: saldos negativos primero.
+    provisionBalances.sort(
+        (a, b) => a.balance - b.balance
+    );
+
+    const totalReserved = provisionBalances.reduce(
+        (sum, item) => sum + item.balance,
+        0
+    );
+
+    document.getElementById("total-reserved").textContent =
+        formatMoney(totalReserved);
+
+    document.getElementById("provision-count").textContent =
+        provisionBalances.length;
+
+    const list = document.getElementById("provision-list");
+
+    if (provisionBalances.length === 0) {
+        selectedProvisionName = null;
+
+        list.innerHTML = `
+            <div class="empty-state">
+                No hay provisiones registradas.
+            </div>
+        `;
+
+        updateProvisionDetail(null);
+        return;
+    }
+
+    // Conservar selección si sigue existiendo.
+    const selectedExists = provisionBalances.some(
+        item => item.name === selectedProvisionName
+    );
+
+    if (!selectedExists) {
+        selectedProvisionName = provisionBalances[0].name;
+    }
+
+    list.innerHTML = provisionBalances.map(item => `
+        <button
+            type="button"
+            class="provision-item ${
+                item.name === selectedProvisionName ? "selected" : ""
+            }"
+            data-provision="${escapeHTML(item.name)}"
+        >
+
+            <div class="item-top">
+                <span class="item-name">
+                    ${escapeHTML(item.name)}
+                </span>
+
+                <strong class="${item.balance < 0 ? "negative" : ""}">
+                    ${formatMoney(item.balance)}
+                </strong>
+            </div>
+
+            <span class="item-subtitle">
+                Saldo disponible de esta provisión
+            </span>
+
+        </button>
+    `).join("");
+
+    const selectedProvision = provisionBalances.find(
+        item => item.name === selectedProvisionName
+    );
+
+    updateProvisionDetail(selectedProvision);
+}
+
+function updateProvisionDetail(item) {
+    const detail = document.getElementById("provision-detail");
+
+    if (!detail) return;
+
+    if (!item) {
+        document.getElementById("provision-detail-name").textContent =
+            "Selecciona una provisión";
+
+        document.getElementById("provision-detail-balance").textContent =
+            formatMoney(0);
+
+        document.getElementById("provision-detail-contributions").textContent =
+            formatMoney(0);
+
+        document.getElementById("provision-detail-purchases").textContent =
+            formatMoney(0);
+
+        return;
+    }
+
+    document.getElementById("provision-detail-name").textContent =
+        item.name;
+
+    document.getElementById("provision-detail-balance").textContent =
+        formatMoney(item.balance);
+
+    document.getElementById("provision-detail-contributions").textContent =
+        formatMoney(item.contributions);
+
+    document.getElementById("provision-detail-purchases").textContent =
+        formatMoney(item.purchases);
+}
+
+// SELECCIÓN DE PROVISIONES
+document.getElementById("provision-list").addEventListener(
+    "click",
+    function(event) {
+        const button = event.target.closest("[data-provision]");
+
+        if (!button) return;
+
+        selectedProvisionName = button.dataset.provision;
+
+        updateProvisions();
+    }
+);
+
+// FORTUNA NETA
+function calculateNetWorth(item, includeProvisions) {
+    const base = item.assets - item.liabilities;
+
+    return includeProvisions
+        ? base
+        : base - item.provisions;
+}
+
+// FORTUNA NETA E INDICADORES HISTÓRICOS
+function updateNetWorth() {
+    const month = getSelectedMonth();
+
+    if (!month) return;
+
+    const monthEnd = getMonthEnd(month);
+
+    const [year, monthNumber] = month.split("-").map(Number);
+
+    const previousMonthEnd = new Date(
+        year,
+        monthNumber - 1,
+        0,
+        23,
+        59,
+        59,
+        999
+    );
+
+    const history = financialData.netWorth
+        .filter(item => item.date <= monthEnd)
+        .sort((a, b) => a.date - b.date);
+
+    const previousHistory = history.filter(
+        item => item.date <= previousMonthEnd
+    );
+
+    const toggle = document.getElementById("provision-toggle");
+    const includeProvisions = toggle.checked;
+
+    const current = history.length > 0
+        ? history[history.length - 1]
+        : null;
+
+    const previous = previousHistory.length > 0
+        ? previousHistory[previousHistory.length - 1]
+        : null;
+
+    if (!current) {
+        document.getElementById("net-worth-value").textContent =
+            formatMoney(0);
+
+        document.getElementById("total-assets").textContent =
+            formatMoney(0);
+
+        document.getElementById("total-liabilities").textContent =
+            formatMoney(0);
+
+        document.getElementById("net-worth-provisions").textContent =
+            formatMoney(0);
+
+        resetNetWorthIndicators();
+
+        drawNetWorthChart([]);
+
+        return;
+    }
+
+    const currentValue = calculateNetWorth(
+        current,
+        includeProvisions
+    );
+
+    document.getElementById("net-worth-value").textContent =
+        formatMoney(currentValue);
+
+    document.getElementById("total-assets").textContent =
+        formatMoney(current.assets);
+
+    document.getElementById("total-liabilities").textContent =
+        formatMoney(current.liabilities);
+
+    document.getElementById("net-worth-provisions").textContent =
+        formatMoney(current.provisions);
+
+    // VARIACIÓN MENSUAL
+    if (previous) {
+        const previousValue = calculateNetWorth(
+            previous,
+            includeProvisions
+        );
+
+        const monthlyChange = currentValue - previousValue;
+
+        const monthlyPercentage = previousValue !== 0
+            ? (monthlyChange / Math.abs(previousValue)) * 100
+            : null;
+
+        setIndicator(
+            "net-worth-monthly-change",
+            monthlyChange
+        );
+
+        document.getElementById(
+            "net-worth-monthly-percent"
+        ).textContent = monthlyPercentage !== null
+            ? `${monthlyPercentage.toFixed(2)}% respecto al mes anterior`
+            : "Sin base para calcular porcentaje";
+
+        updateTrend(monthlyChange);
+    } else {
+        document.getElementById(
+            "net-worth-monthly-change"
+        ).textContent = "Sin datos";
+
+        document.getElementById(
+            "net-worth-monthly-percent"
+        ).textContent = "No existe un registro del mes anterior";
+
+        updateTrend(null);
+    }
+
+    // VARIACIÓN ACUMULADA DESDE EL PRIMER REGISTRO
+    const firstRecord = history[0];
+
+    const firstValue = calculateNetWorth(
+        firstRecord,
+        includeProvisions
+    );
+
+    const accumulatedChange = currentValue - firstValue;
+
+    const accumulatedPercentage = firstValue !== 0
+        ? (accumulatedChange / Math.abs(firstValue)) * 100
+        : null;
+
+    setIndicator(
+        "net-worth-accumulated-change",
+        accumulatedChange
+    );
+
+    document.getElementById(
+        "net-worth-accumulated-percent"
+    ).textContent = accumulatedPercentage !== null
+        ? `${accumulatedPercentage.toFixed(2)}% desde el primer registro`
+        : "Sin base para calcular porcentaje";
+
+    // MÁXIMO HISTÓRICO HASTA EL MES SELECCIONADO
+    const historicalValues = history.map(item => ({
+        date: item.date,
+        value: calculateNetWorth(item, includeProvisions)
+    }));
+
+    const maximumRecord = historicalValues.reduce(
+        (maximum, item) =>
+            item.value > maximum.value ? item : maximum,
+        historicalValues[0]
+    );
+
+    document.getElementById(
+        "net-worth-maximum"
+    ).textContent = formatMoney(maximumRecord.value);
+
+    document.getElementById(
+        "net-worth-maximum-date"
+    ).textContent = maximumRecord.date.toLocaleDateString(
+        "es-MX",
+        {
+            month: "long",
+            year: "numeric"
+        }
+    );
+
+    drawNetWorthChart(history);
+}
+
+// GRÁFICA DE FORTUNA NETA
+function drawNetWorthChart(history) {
+    const canvas = document.getElementById("net-worth-chart");
+
+    if (!canvas) return;
+
+    const ctx = canvas.getContext("2d");
+
+    const toggle = document.getElementById("provision-toggle");
+    const includeProvisions = toggle.checked;
+
+    const labels = history.map(item =>
+        item.date.toLocaleDateString("es-MX", {
+            month: "short",
+            year: "numeric"
+        })
+    );
+
+    const values = history.map(item =>
+        calculateNetWorth(item, includeProvisions)
+    );
+
+    if (netWorthChart) {
+        netWorthChart.destroy();
+    }
+
+    netWorthChart = new Chart(ctx, {
+        type: "line",
+
+        data: {
+            labels: labels,
+
+            datasets: [{
+                label: "Fortuna neta",
+                data: values,
+                borderColor: "#2563eb",
+                backgroundColor: "rgba(37, 99, 235, 0.10)",
+                borderWidth: 2,
+                fill: true,
+                tension: 0.3,
+                pointRadius: 3,
+                pointHoverRadius: 5
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: false
+                },
+
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return formatMoney(context.raw);
+                        }
+                    }
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: false,
+
+                    ticks: {
+                        callback: function(value) {
+                            return formatMoney(value);
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+// FORMATO DE INDICADORES POSITIVOS Y NEGATIVOS
+function setIndicator(id, value) {
+    const element = document.getElementById(id);
+
+    element.textContent =
+        `${value > 0 ? "+" : ""}${formatMoney(value)}`;
+
+    element.classList.remove("positive", "negative");
+
+    if (value > 0) {
+        element.classList.add("positive");
+    } else if (value < 0) {
+        element.classList.add("negative");
+    }
+}
+
+// ETIQUETA DE TENDENCIA
+function updateTrend(change) {
+    const trend = document.getElementById("net-worth-trend");
+
+    const description = document.getElementById(
+        "net-worth-trend-description"
+    );
+
+    trend.classList.remove("positive", "negative");
+
+    if (change === null) {
+        trend.textContent = "Sin datos";
+        description.textContent = "No hay comparación disponible";
+        return;
+    }
+
+    if (change > 0) {
+        trend.textContent = "Creciendo";
+        description.textContent =
+            "Tu patrimonio aumentó respecto al mes anterior";
+
+        trend.classList.add("positive");
+
+    } else if (change < 0) {
+        trend.textContent = "Disminuyendo";
+        description.textContent =
+            "Tu patrimonio disminuyó respecto al mes anterior";
+
+        trend.classList.add("negative");
+
+    } else {
+        trend.textContent = "Estable";
+        description.textContent =
+            "Sin variación respecto al mes anterior";
+    }
+}
+
+// RESTABLECER INDICADORES
+function resetNetWorthIndicators() {
+    const ids = [
+        "net-worth-monthly-change",
+        "net-worth-accumulated-change",
+        "net-worth-maximum"
+    ];
+
+    ids.forEach(id => {
+        const element = document.getElementById(id);
+
+        element.textContent = formatMoney(0);
+
+        element.classList.remove("positive", "negative");
+    });
+
+    document.getElementById(
+        "net-worth-monthly-percent"
+    ).textContent = "Sin registros";
+
+    document.getElementById(
+        "net-worth-accumulated-percent"
+    ).textContent = "Sin registros";
+
+    document.getElementById(
+        "net-worth-maximum-date"
+    ).textContent = "Sin registros";
+
+    document.getElementById(
+        "net-worth-trend"
+    ).textContent = "Sin datos";
+
+    document.getElementById(
+        "net-worth-trend-description"
+    ).textContent = "Esperando registros";
+}
+
+// SEGURIDAD BÁSICA PARA TEXTO DEL EXCEL
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => {
+        const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        };
+
+        return entities[character];
+    });
+}
+
+// ACTUALIZAR TODO EL DASHBOARD
+function updateDashboard() {
+    updateBudgets();
+    updateProvisions();
+    updateNetWorth();
+}
+
+// CONTROLES
+document.getElementById("selected-month").addEventListener(
+    "change",
+    updateDashboard
+);
+
+document.getElementById("provision-toggle").addEventListener(
+    "change",
+    updateNetWorth
+);
+
+document.getElementById("loan-toggle").addEventListener(
+    "change",
+    updateBudgets
+);
+
+// INICIALIZACIÓN
+function initializeDashboard() {
+    const today = new Date();
+
+    document.getElementById("current-date").textContent =
+        today.toLocaleDateString("es-MX", {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
+
+    document.getElementById("selected-month").value =
+        getMonthKey(today);
+
+    updateDashboard();
+}
+
+initializeDashboard();
