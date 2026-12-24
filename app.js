@@ -15,24 +15,31 @@ let netWorthChart = null;
 let selectedProvisionName = null;
 let selectedCategoryName = null;
 
-// REFERENCIAS A LOS DETALLES
-let categoryDetailElement = null;
-let provisionDetailElement = null;
+// =====================================
+// UTILIDADES
+// =====================================
 
-function getCategoryDetailElement() {
-    if (!categoryDetailElement) {
-        categoryDetailElement = document.getElementById("category-detail");
-    }
-
-    return categoryDetailElement;
+function formatMoney(value) {
+    return new Intl.NumberFormat("es-MX", {
+        style: "currency",
+        currency: "MXN",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    }).format(Number(value) || 0);
 }
 
-function getProvisionDetailElement() {
-    if (!provisionDetailElement) {
-        provisionDetailElement = document.getElementById("provision-detail");
+function parseNumber(value) {
+    if (typeof value === "number") return value;
+
+    if (value === null || value === undefined || value === "") {
+        return 0;
     }
 
-    return provisionDetailElement;
+    const number = Number(
+        String(value).replace(/[$,\s]/g, "")
+    );
+
+    return Number.isFinite(number) ? number : 0;
 }
 
 // =====================================
@@ -278,7 +285,6 @@ function updateBudgets() {
         item => getMonthKey(item.date) === month
     );
 
-    // SELECTOR DE PRÉSTAMOS
     const loanToggle = document.getElementById("loan-toggle");
     const includeLoans = loanToggle ? loanToggle.checked : false;
 
@@ -321,12 +327,7 @@ function updateBudgets() {
     }
 
     const list = document.getElementById("budget-list");
-    const detailElement = getCategoryDetailElement();
-
-    // RETIRAR EL DETALLE ANTES DE RECONSTRUIR LA LISTA.
-    if (detailElement) {
-        detailElement.remove();
-    }
+    const detailElement = document.getElementById("category-detail");
 
     const categories = [...new Set([
         ...budgets.map(item => item.category),
@@ -372,10 +373,7 @@ function updateBudgets() {
             percentage = 100;
             status = "red";
         } else if (hasBudget) {
-            percentage = Math.min(
-                (spent / budget) * 100,
-                100
-            );
+            percentage = Math.min((spent / budget) * 100, 100);
 
             if (percentage >= 100) {
                 status = "red";
@@ -483,13 +481,14 @@ function updateBudgets() {
         </div>
     `).join("");
 
-    // REINSERTAR EL DETALLE DEBAJO DE LA CATEGORÍA SELECCIONADA.
-    const selectedItem = [...list.querySelectorAll("[data-category]")]
-        .find(item => item.dataset.category === selectedCategoryName);
+    // EL DETALLE PERMANECE EN SU POSICIÓN ORIGINAL EN EL HTML.
+    // SOLO ACTUALIZAMOS SU CONTENIDO Y VISIBILIDAD.
+    const selectedExists = categoryData.some(
+        item => item.category === selectedCategoryName
+    );
 
-    if (selectedItem && detailElement) {
+    if (selectedExists) {
         renderCategoryDetail(selectedCategoryName);
-        selectedItem.after(detailElement);
     } else {
         selectedCategoryName = null;
 
@@ -504,7 +503,7 @@ function updateBudgets() {
 // =====================================
 
 function renderCategoryDetail(category) {
-    const detailElement = getCategoryDetailElement();
+    const detailElement = document.getElementById("category-detail");
 
     if (!detailElement || !category) {
         hideCategoryDetail();
@@ -525,12 +524,10 @@ function renderCategoryDetail(category) {
         0
     );
 
-    // BUSCAR LOS ELEMENTOS DENTRO DEL CONTENEDOR DEL DETALLE.
-    // FUNCIONA AUNQUE TEMPORALMENTE ESTÉ SEPARADO DEL DOM.
-    const nameElement = detailElement.querySelector("#category-detail-name");
-    const subtitleElement = detailElement.querySelector("#category-detail-subtitle");
-    const totalElement = detailElement.querySelector("#category-detail-total");
-    const tbody = detailElement.querySelector("#category-movements-list");
+    const nameElement = document.getElementById("category-detail-name");
+    const subtitleElement = document.getElementById("category-detail-subtitle");
+    const totalElement = document.getElementById("category-detail-total");
+    const tbody = document.getElementById("category-movements-list");
 
     if (!nameElement || !subtitleElement || !totalElement || !tbody) {
         console.error("Faltan elementos HTML en category-detail.");
@@ -538,10 +535,7 @@ function renderCategoryDetail(category) {
     }
 
     nameElement.textContent = `Movimientos: ${category}`;
-
-    subtitleElement.textContent =
-        `${movements.length} movimiento(s) en ${month}`;
-
+    subtitleElement.textContent = `${movements.length} movimiento(s) en ${month}`;
     totalElement.textContent = formatMoney(total);
 
     if (movements.length === 0) {
@@ -568,7 +562,7 @@ function renderCategoryDetail(category) {
 }
 
 function hideCategoryDetail() {
-    const detailElement = getCategoryDetailElement();
+    const detailElement = document.getElementById("category-detail");
 
     if (detailElement) {
         detailElement.hidden = true;
@@ -595,7 +589,6 @@ document.getElementById("budget-list").addEventListener(
     }
 );
 
-// SOPORTE DE TECLADO
 document.getElementById("budget-list").addEventListener(
     "keydown",
     function(event) {
@@ -629,12 +622,7 @@ function updateProvisions() {
     const monthEnd = getMonthEnd(month);
 
     const list = document.getElementById("provision-list");
-    const detailElement = getProvisionDetailElement();
-
-    // RETIRAR EL DETALLE ANTES DE RECONSTRUIR LA LISTA.
-    if (detailElement) {
-        detailElement.remove();
-    }
+    const detailElement = document.getElementById("provision-detail");
 
     const movementsUntilMonthEnd = financialData.provisions.filter(
         item => item.date <= monthEnd
@@ -659,7 +647,6 @@ function updateProvisions() {
             item => item.name === name
         );
 
-        // SALDO ACUMULADO HISTÓRICO.
         const balance = historicalItems.reduce((sum, item) => {
             const type = normalizeProvisionType(item.type);
 
@@ -677,14 +664,12 @@ function updateProvisions() {
             return sum;
         }, 0);
 
-        // APORTACIONES DEL MES SELECCIONADO.
         const contributions = currentMonthItems
             .filter(item =>
                 normalizeProvisionType(item.type) === "aportacion"
             )
             .reduce((sum, item) => sum + item.amount, 0);
 
-        // COMPRAS DEL MES SELECCIONADO.
         const purchases = currentMonthItems
             .filter(item =>
                 normalizeProvisionType(item.type) === "compra"
@@ -763,15 +748,8 @@ function updateProvisions() {
         item => item.name === selectedProvisionName
     );
 
+    // EL DETALLE NO SE MUEVE NI SE ELIMINA DEL DOM.
     updateProvisionDetail(selectedProvision);
-
-    // REINSERTAR EL DETALLE DEBAJO DE LA PROVISIÓN SELECCIONADA.
-    const selectedButton = [...list.querySelectorAll("[data-provision]")]
-        .find(button => button.dataset.provision === selectedProvisionName);
-
-    if (selectedButton && detailElement) {
-        selectedButton.after(detailElement);
-    }
 }
 
 // =====================================
@@ -779,16 +757,14 @@ function updateProvisions() {
 // =====================================
 
 function updateProvisionDetail(item) {
-    const detailElement = getProvisionDetailElement();
+    const detailElement = document.getElementById("provision-detail");
 
     if (!detailElement) return;
 
-    // BUSCAR LOS ELEMENTOS DENTRO DEL CONTENEDOR.
-    // NO USAR document.getElementById() AQUÍ.
-    const nameElement = detailElement.querySelector("#provision-detail-name");
-    const balanceElement = detailElement.querySelector("#provision-detail-balance");
-    const contributionsElement = detailElement.querySelector("#provision-detail-contributions");
-    const purchasesElement = detailElement.querySelector("#provision-detail-purchases");
+    const nameElement = document.getElementById("provision-detail-name");
+    const balanceElement = document.getElementById("provision-detail-balance");
+    const contributionsElement = document.getElementById("provision-detail-contributions");
+    const purchasesElement = document.getElementById("provision-detail-purchases");
 
     if (!nameElement || !balanceElement ||
         !contributionsElement || !purchasesElement) {
@@ -819,11 +795,7 @@ function updateProvisionDetail(item) {
 }
 
 function renderProvisionMovements(provisionName) {
-    const detailElement = getProvisionDetailElement();
-
-    if (!detailElement) return;
-
-    const tbody = detailElement.querySelector("#provision-movements-list");
+    const tbody = document.getElementById("provision-movements-list");
 
     if (!tbody) return;
 
@@ -840,8 +812,6 @@ function renderProvisionMovements(provisionName) {
 
     const month = getSelectedMonth();
 
-    // SOLO MOVIMIENTOS DEL MES SELECCIONADO.
-    // ORDEN: DEL MÁS ANTIGUO AL MÁS RECIENTE.
     const movements = financialData.provisions
         .filter(item =>
             item.name === provisionName &&
@@ -866,7 +836,6 @@ function renderProvisionMovements(provisionName) {
 
     tbody.innerHTML = movements.map(item => {
         const type = normalizeProvisionType(item.type);
-
         const isPurchase = type === "compra";
 
         const amount = isPurchase
@@ -977,7 +946,6 @@ function updateNetWorth() {
             formatMoney(0);
 
         resetNetWorthIndicators();
-
         drawNetWorthChart([]);
 
         return;
@@ -1191,7 +1159,6 @@ function setIndicator(id, value) {
     }
 }
 
-// ETIQUETA DE TENDENCIA
 function updateTrend(change) {
     const trend = document.getElementById("net-worth-trend");
 
@@ -1228,7 +1195,6 @@ function updateTrend(change) {
     }
 }
 
-// RESTABLECER INDICADORES
 function resetNetWorthIndicators() {
     const ids = [
         "net-worth-monthly-change",
@@ -1240,7 +1206,6 @@ function resetNetWorthIndicators() {
         const element = document.getElementById(id);
 
         element.textContent = formatMoney(0);
-
         element.classList.remove("positive", "negative");
     });
 
@@ -1327,21 +1292,35 @@ async function loadDriveData() {
             throw new Error("La estructura de datos recibida no es válida.");
         }
 
-        financialData.budgets = data.budgets;
+        financialData.budgets = data.budgets.map(item => ({
+            ...item,
+            month: String(item.month || "").trim(),
+            category: String(item.category || "").trim(),
+            budget: parseNumber(item.budget)
+        }));
 
         financialData.movements = data.movements.map(item => ({
             ...item,
-            date: parseDate(item.date)
-        })).filter(item => item.date);
+            date: parseDate(item.date),
+            category: String(item.category || "").trim(),
+            description: String(item.description || ""),
+            amount: parseNumber(item.amount)
+        })).filter(item => item.date && item.category);
 
         financialData.provisions = data.provisions.map(item => ({
             ...item,
-            date: parseDate(item.date)
-        })).filter(item => item.date);
+            date: parseDate(item.date),
+            name: String(item.name || "").trim(),
+            type: String(item.type || "").trim(),
+            amount: parseNumber(item.amount)
+        })).filter(item => item.date && item.name);
 
         financialData.netWorth = data.netWorth.map(item => ({
             ...item,
-            date: parseDate(item.date)
+            date: parseDate(item.date),
+            assets: parseNumber(item.assets),
+            liabilities: parseNumber(item.liabilities),
+            provisions: parseNumber(item.provisions)
         })).filter(item => item.date);
 
         selectedProvisionName = null;
