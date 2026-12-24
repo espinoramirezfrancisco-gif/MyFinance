@@ -15,6 +15,9 @@ let netWorthChart = null;
 let selectedProvisionName = null;
 let selectedCategoryName = null;
 
+// REFERENCIA PERMANENTE AL DETALLE DE CATEGORÍA
+let categoryDetailElement = document.getElementById("category-detail");
+
 // =====================================
 // UTILIDADES
 // =====================================
@@ -327,7 +330,16 @@ function updateBudgets() {
     }
 
     const list = document.getElementById("budget-list");
-    const detailElement = document.getElementById("category-detail");
+
+    // IMPORTANTE:
+    // Si el detalle está dentro de la lista, devolverlo primero
+    // a su posición original antes de reconstruir list.innerHTML.
+    if (
+        categoryDetailElement &&
+        categoryDetailElement.parentElement === list
+    ) {
+        list.after(categoryDetailElement);
+    }
 
     const categories = [...new Set([
         ...budgets.map(item => item.category),
@@ -343,8 +355,8 @@ function updateBudgets() {
 
         selectedCategoryName = null;
 
-        if (detailElement) {
-            detailElement.hidden = true;
+        if (categoryDetailElement) {
+            categoryDetailElement.hidden = true;
         }
 
         return;
@@ -481,19 +493,27 @@ function updateBudgets() {
         </div>
     `).join("");
 
-    // EL DETALLE PERMANECE EN SU POSICIÓN ORIGINAL EN EL HTML.
-    // SOLO ACTUALIZAMOS SU CONTENIDO Y VISIBILIDAD.
-    const selectedExists = categoryData.some(
-        item => item.category === selectedCategoryName
-    );
+    // BUSCAR LA CATEGORÍA SELECCIONADA EN LA LISTA RECONSTRUIDA.
+    const selectedItem = [...list.querySelectorAll("[data-category]")]
+        .find(item => item.dataset.category === selectedCategoryName);
 
-    if (selectedExists) {
+    if (selectedItem && categoryDetailElement) {
+
+        // Actualizar el contenido del detalle.
         renderCategoryDetail(selectedCategoryName);
+
+        // Insertar el detalle justo debajo de la categoría seleccionada.
+        selectedItem.after(categoryDetailElement);
+
     } else {
+
         selectedCategoryName = null;
 
-        if (detailElement) {
-            detailElement.hidden = true;
+        if (categoryDetailElement) {
+            categoryDetailElement.hidden = true;
+
+            // Mantener el contenedor fuera de la lista de categorías.
+            list.after(categoryDetailElement);
         }
     }
 }
@@ -503,7 +523,7 @@ function updateBudgets() {
 // =====================================
 
 function renderCategoryDetail(category) {
-    const detailElement = document.getElementById("category-detail");
+    const detailElement = categoryDetailElement;
 
     if (!detailElement || !category) {
         hideCategoryDetail();
@@ -524,10 +544,10 @@ function renderCategoryDetail(category) {
         0
     );
 
-    const nameElement = document.getElementById("category-detail-name");
-    const subtitleElement = document.getElementById("category-detail-subtitle");
-    const totalElement = document.getElementById("category-detail-total");
-    const tbody = document.getElementById("category-movements-list");
+    const nameElement = detailElement.querySelector("#category-detail-name");
+    const subtitleElement = detailElement.querySelector("#category-detail-subtitle");
+    const totalElement = detailElement.querySelector("#category-detail-total");
+    const tbody = detailElement.querySelector("#category-movements-list");
 
     if (!nameElement || !subtitleElement || !totalElement || !tbody) {
         console.error("Faltan elementos HTML en category-detail.");
@@ -535,7 +555,10 @@ function renderCategoryDetail(category) {
     }
 
     nameElement.textContent = `Movimientos: ${category}`;
-    subtitleElement.textContent = `${movements.length} movimiento(s) en ${month}`;
+
+    subtitleElement.textContent =
+        `${movements.length} movimiento(s) en ${month}`;
+
     totalElement.textContent = formatMoney(total);
 
     if (movements.length === 0) {
@@ -562,10 +585,8 @@ function renderCategoryDetail(category) {
 }
 
 function hideCategoryDetail() {
-    const detailElement = document.getElementById("category-detail");
-
-    if (detailElement) {
-        detailElement.hidden = true;
+    if (categoryDetailElement) {
+        categoryDetailElement.hidden = true;
     }
 }
 
@@ -582,6 +603,8 @@ document.getElementById("budget-list").addEventListener(
 
         const category = item.dataset.category;
 
+        // Segundo clic en la misma categoría: cerrar detalle.
+        // Clic en otra categoría: cambiar la selección.
         selectedCategoryName =
             selectedCategoryName === category ? null : category;
 
@@ -589,6 +612,7 @@ document.getElementById("budget-list").addEventListener(
     }
 );
 
+// SOPORTE DE TECLADO
 document.getElementById("budget-list").addEventListener(
     "keydown",
     function(event) {
@@ -622,7 +646,6 @@ function updateProvisions() {
     const monthEnd = getMonthEnd(month);
 
     const list = document.getElementById("provision-list");
-    const detailElement = document.getElementById("provision-detail");
 
     const movementsUntilMonthEnd = financialData.provisions.filter(
         item => item.date <= monthEnd
@@ -647,6 +670,7 @@ function updateProvisions() {
             item => item.name === name
         );
 
+        // SALDO ACUMULADO HISTÓRICO.
         const balance = historicalItems.reduce((sum, item) => {
             const type = normalizeProvisionType(item.type);
 
@@ -664,12 +688,14 @@ function updateProvisions() {
             return sum;
         }, 0);
 
+        // APORTACIONES DEL MES SELECCIONADO.
         const contributions = currentMonthItems
             .filter(item =>
                 normalizeProvisionType(item.type) === "aportacion"
             )
             .reduce((sum, item) => sum + item.amount, 0);
 
+        // COMPRAS DEL MES SELECCIONADO.
         const purchases = currentMonthItems
             .filter(item =>
                 normalizeProvisionType(item.type) === "compra"
@@ -748,7 +774,6 @@ function updateProvisions() {
         item => item.name === selectedProvisionName
     );
 
-    // EL DETALLE NO SE MUEVE NI SE ELIMINA DEL DOM.
     updateProvisionDetail(selectedProvision);
 }
 
