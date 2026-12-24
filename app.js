@@ -15,6 +15,11 @@ let netWorthChart = null;
 let selectedProvisionName = null;
 let selectedCategoryName = null;
 
+// Referencias persistentes a los detalles.
+// Esto permite moverlos sin perder sus elementos HTML.
+const categoryDetailElement = document.getElementById("category-detail");
+const provisionDetailElement = document.getElementById("provision-detail");
+
 const currencyFormatter = new Intl.NumberFormat("es-MX", {
     style: "currency",
     currency: "MXN",
@@ -262,7 +267,6 @@ document.getElementById("excel-file").addEventListener(
             document.getElementById("import-status").textContent =
                 "Error al importar o sincronizar el archivo.";
         } finally {
-            // Permite volver a seleccionar el mismo archivo.
             event.target.value = "";
         }
     }
@@ -481,13 +485,13 @@ function updateBudgets() {
         </div>
     `).join("");
 
-    // Mantener seleccionada la categoría si sigue disponible.
-    const selectedExists = categories.some(
-        category => category === selectedCategoryName
-    );
+    // COLOCAR EL DETALLE JUSTO DEBAJO DE LA CATEGORÍA
+    const selectedItem = [...list.querySelectorAll("[data-category]")]
+        .find(item => item.dataset.category === selectedCategoryName);
 
-    if (selectedExists) {
+    if (selectedItem) {
         renderCategoryDetail(selectedCategoryName);
+        selectedItem.after(categoryDetailElement);
     } else {
         selectedCategoryName = null;
         hideCategoryDetail();
@@ -499,23 +503,21 @@ function updateBudgets() {
 // =====================================
 
 function renderCategoryDetail(category) {
-    const detail = document.getElementById("category-detail");
-
-    if (!detail) return;
-
-    if (!category) {
+    if (!categoryDetailElement || !category) {
         hideCategoryDetail();
         return;
     }
 
     const month = getSelectedMonth();
 
+    // SOLO MOVIMIENTOS DEL MES SELECCIONADO.
+    // ORDEN: DEL MÁS ANTIGUO AL MÁS RECIENTE.
     const movements = financialData.movements
         .filter(item =>
             item.category === category &&
             getMonthKey(item.date) === month
         )
-        .sort((a, b) => b.date - a.date);
+        .sort((a, b) => a.date - b.date);
 
     const total = movements.reduce(
         (sum, item) => sum + item.amount,
@@ -553,14 +555,12 @@ function renderCategoryDetail(category) {
         `).join("");
     }
 
-    detail.hidden = false;
+    categoryDetailElement.hidden = false;
 }
 
 function hideCategoryDetail() {
-    const detail = document.getElementById("category-detail");
-
-    if (detail) {
-        detail.hidden = true;
+    if (categoryDetailElement) {
+        categoryDetailElement.hidden = true;
     }
 }
 
@@ -581,7 +581,7 @@ document.getElementById("budget-list").addEventListener(
     }
 );
 
-// SOPORTE DE TECLADO PARA SELECCIONAR CATEGORÍAS
+// SOPORTE DE TECLADO
 document.getElementById("budget-list").addEventListener(
     "keydown",
     function(event) {
@@ -637,6 +637,7 @@ function updateProvisions() {
             item => item.name === name
         );
 
+        // EL SALDO SIGUE SIENDO ACUMULADO HISTÓRICO.
         const balance = historicalItems.reduce((sum, item) => {
             const type = normalizeProvisionType(item.type);
 
@@ -654,12 +655,14 @@ function updateProvisions() {
             return sum;
         }, 0);
 
+        // APORTACIONES DEL MES SELECCIONADO.
         const contributions = currentMonthItems
             .filter(item =>
                 normalizeProvisionType(item.type) === "aportacion"
             )
             .reduce((sum, item) => sum + item.amount, 0);
 
+        // COMPRAS DEL MES SELECCIONADO.
         const purchases = currentMonthItems
             .filter(item =>
                 normalizeProvisionType(item.type) === "compra"
@@ -743,6 +746,14 @@ function updateProvisions() {
     );
 
     updateProvisionDetail(selectedProvision);
+
+    // COLOCAR EL DETALLE JUSTO DEBAJO DE LA PROVISIÓN.
+    const selectedButton = [...list.querySelectorAll("[data-provision]")]
+        .find(button => button.dataset.provision === selectedProvisionName);
+
+    if (selectedButton && provisionDetailElement) {
+        selectedButton.after(provisionDetailElement);
+    }
 }
 
 // =====================================
@@ -750,11 +761,11 @@ function updateProvisions() {
 // =====================================
 
 function updateProvisionDetail(item) {
-    const detail = document.getElementById("provision-detail");
-
-    if (!detail) return;
+    if (!provisionDetailElement) return;
 
     if (!item) {
+        provisionDetailElement.hidden = true;
+
         document.getElementById("provision-detail-name").textContent =
             "Selecciona una provisión";
 
@@ -784,6 +795,8 @@ function updateProvisionDetail(item) {
         formatMoney(item.purchases);
 
     renderProvisionMovements(item.name);
+
+    provisionDetailElement.hidden = false;
 }
 
 function renderProvisionMovements(provisionName) {
@@ -804,26 +817,24 @@ function renderProvisionMovements(provisionName) {
 
     const month = getSelectedMonth();
 
-    const monthEnd = getMonthEnd(month);
-
-    // Historial acumulado hasta el mes seleccionado.
-    // Se muestran aportaciones y compras.
+    // SOLO MOVIMIENTOS DEL MES SELECCIONADO.
+    // ORDEN: DEL MÁS ANTIGUO AL MÁS RECIENTE.
     const movements = financialData.provisions
         .filter(item =>
             item.name === provisionName &&
-            item.date <= monthEnd &&
+            getMonthKey(item.date) === month &&
             (
                 normalizeProvisionType(item.type) === "aportacion" ||
                 normalizeProvisionType(item.type) === "compra"
             )
         )
-        .sort((a, b) => b.date - a.date);
+        .sort((a, b) => a.date - b.date);
 
     if (movements.length === 0) {
         tbody.innerHTML = `
             <tr>
                 <td colspan="3" class="empty-state">
-                    No hay aportaciones ni compras registradas para esta provisión.
+                    No hay aportaciones ni compras registradas para esta provisión durante el mes seleccionado.
                 </td>
             </tr>
         `;
