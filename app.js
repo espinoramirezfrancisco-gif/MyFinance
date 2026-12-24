@@ -113,7 +113,25 @@ function formatDate(date) {
         year: "numeric"
     });
 }
+function updateLastUpdateDate() {
+    const element = document.getElementById("last-update-date");
 
+    if (!element) return;
+
+    if (!financialData.netWorth || financialData.netWorth.length === 0) {
+        element.textContent = "Sin registros";
+        return;
+    }
+
+    const latestDate = financialData.netWorth.reduce(
+        (latest, item) => {
+            return item.date > latest ? item.date : latest;
+        },
+        financialData.netWorth[0].date
+    );
+
+    element.textContent = formatDate(latestDate);
+}
 function getMonthKey(date) {
     if (!date) return "";
 
@@ -1309,6 +1327,7 @@ function escapeHTML(value) {
 // =====================================
 
 function updateDashboard() {
+    updateLastUpdateDate();
     updateBudgets();
     updateProvisions();
     updateNetWorth();

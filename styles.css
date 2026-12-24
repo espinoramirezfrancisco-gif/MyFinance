@@ -913,3 +913,20 @@ input {
         font-size: 13px;
     }
 }
+.welcome-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.last-update {
+    color: var(--muted);
+    font-size: 0.8rem;
+    text-align: right;
+}
+
+.last-update strong {
+    color: var(--text);
+    font-weight: 600;
+}
