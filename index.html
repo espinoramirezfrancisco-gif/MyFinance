@@ -109,11 +109,63 @@
             </div>
 
             <div class="content-card">
+
                 <div id="budget-list" class="budget-list">
                     <div class="empty-state">
                         Importa tu archivo Excel para visualizar tus movimientos.
                     </div>
                 </div>
+
+                <!-- NUEVO: DETALLE DE GASTOS POR CATEGORÍA -->
+                <div
+                    id="category-detail"
+                    class="category-detail"
+                    aria-live="polite"
+                    hidden
+                >
+
+                    <div class="card-header">
+                        <div>
+                            <h3 id="category-detail-name">
+                                Movimientos de la categoría
+                            </h3>
+                            <span class="item-subtitle" id="category-detail-subtitle">
+                                Selecciona una categoría para consultar sus gastos.
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="category-detail-summary">
+                        <span class="card-label">Gasto total de la categoría</span>
+                        <h3 id="category-detail-total">$0.00</h3>
+                    </div>
+
+                    <div class="movement-table-container">
+
+                        <table class="movement-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Descripción</th>
+                                    <th class="amount-column">Importe</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="category-movements-list">
+                                <tr>
+                                    <td colspan="3" class="empty-state">
+                                        Selecciona una categoría.
+                                    </td>
+                                </tr>
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
             </div>
 
         </section>
@@ -186,6 +238,44 @@
 
                     </div>
 
+                    <!-- NUEVO: HISTORIAL DE MOVIMIENTOS DE PROVISIÓN -->
+                    <div id="provision-movements-detail" class="provision-movements-detail">
+
+                        <div class="card-header">
+                            <div>
+                                <h3>Historial de movimientos</h3>
+                                <span class="item-subtitle">
+                                    Aportaciones y compras de esta provisión.
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="movement-table-container">
+
+                            <table class="movement-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Tipo de movimiento</th>
+                                        <th class="amount-column">Importe</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="provision-movements-list">
+                                    <tr>
+                                        <td colspan="3" class="empty-state">
+                                            Selecciona una provisión para consultar sus movimientos.
+                                        </td>
+                                    </tr>
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
                 </div>
 
             </div>
@@ -222,36 +312,37 @@
                     </label>
 
                 </div>
-<!-- INDICADORES DE FORTUNA NETA -->
-<div class="net-worth-indicators">
 
-    <div class="summary-card">
-        <span class="card-label">Variación respecto al mes anterior</span>
-        <h3 id="net-worth-monthly-change">$0.00</h3>
-        <span class="item-subtitle" id="net-worth-monthly-percent">0.0%</span>
-    </div>
+                <!-- INDICADORES DE FORTUNA NETA -->
+                <div class="net-worth-indicators">
 
-    <div class="summary-card">
-        <span class="card-label">Variación acumulada desde el inicio</span>
-        <h3 id="net-worth-accumulated-change">$0.00</h3>
-        <span class="item-subtitle" id="net-worth-accumulated-percent">0.0%</span>
-    </div>
+                    <div class="summary-card">
+                        <span class="card-label">Variación respecto al mes anterior</span>
+                        <h3 id="net-worth-monthly-change">$0.00</h3>
+                        <span class="item-subtitle" id="net-worth-monthly-percent">0.0%</span>
+                    </div>
 
-    <div class="summary-card">
-        <span class="card-label">Máximo histórico</span>
-        <h3 id="net-worth-maximum">$0.00</h3>
-        <span class="item-subtitle" id="net-worth-maximum-date">Sin registros</span>
-    </div>
+                    <div class="summary-card">
+                        <span class="card-label">Variación acumulada desde el inicio</span>
+                        <h3 id="net-worth-accumulated-change">$0.00</h3>
+                        <span class="item-subtitle" id="net-worth-accumulated-percent">0.0%</span>
+                    </div>
 
-    <div class="summary-card">
-        <span class="card-label">Tendencia patrimonial</span>
-        <h3 id="net-worth-trend">Sin datos</h3>
-        <span class="item-subtitle" id="net-worth-trend-description">
-            Esperando registros
-        </span>
-    </div>
+                    <div class="summary-card">
+                        <span class="card-label">Máximo histórico</span>
+                        <h3 id="net-worth-maximum">$0.00</h3>
+                        <span class="item-subtitle" id="net-worth-maximum-date">Sin registros</span>
+                    </div>
 
-</div>
+                    <div class="summary-card">
+                        <span class="card-label">Tendencia patrimonial</span>
+                        <h3 id="net-worth-trend">Sin datos</h3>
+                        <span class="item-subtitle" id="net-worth-trend-description">
+                            Esperando registros
+                        </span>
+                    </div>
+
+                </div>
 
                 <!-- GRÁFICA -->
                 <div class="chart-container">

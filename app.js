@@ -13,6 +13,7 @@ let financialData = {
 
 let netWorthChart = null;
 let selectedProvisionName = null;
+let selectedCategoryName = null;
 
 const currencyFormatter = new Intl.NumberFormat("es-MX", {
     style: "currency",
@@ -38,7 +39,10 @@ function parseNumber(value) {
     return Number.isFinite(number) ? number : 0;
 }
 
+// =====================================
 // FECHAS
+// =====================================
+
 function parseDate(value) {
     if (value instanceof Date && !isNaN(value)) {
         return new Date(
@@ -93,6 +97,16 @@ function parseDate(value) {
     return null;
 }
 
+function formatDate(date) {
+    if (!date || isNaN(date)) return "Sin fecha";
+
+    return date.toLocaleDateString("es-MX", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+    });
+}
+
 function getMonthKey(date) {
     if (!date) return "";
 
@@ -125,7 +139,10 @@ function getMonthEnd(month) {
     );
 }
 
-// NORMALIZAR CATEGORÍAS
+// =====================================
+// NORMALIZAR CATEGORÍAS Y TIPOS
+// =====================================
+
 function normalizeCategory(value) {
     return String(value || "")
         .trim()
@@ -136,6 +153,14 @@ function normalizeCategory(value) {
 
 function isLoanCategory(category) {
     return normalizeCategory(category) === "prestamos";
+}
+
+function normalizeProvisionType(value) {
+    return String(value || "")
+        .trim()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
 }
 
 // =====================================
@@ -217,6 +242,7 @@ document.getElementById("excel-file").addEventListener(
             })).filter(row => row.date && row.category);
 
             selectedProvisionName = null;
+            selectedCategoryName = null;
 
             updateDashboard();
 
@@ -235,6 +261,9 @@ document.getElementById("excel-file").addEventListener(
 
             document.getElementById("import-status").textContent =
                 "Error al importar o sincronizar el archivo.";
+        } finally {
+            // Permite volver a seleccionar el mismo archivo.
+            event.target.value = "";
         }
     }
 );
@@ -310,6 +339,9 @@ function updateBudgets() {
                 Sin movimientos este mes.
             </div>
         `;
+
+        selectedCategoryName = null;
+        hideCategoryDetail();
         return;
     }
 
@@ -374,7 +406,18 @@ function updateBudgets() {
     });
 
     list.innerHTML = categoryData.map(item => `
-        <div class="budget-item">
+        <div
+            class="budget-item ${
+                item.category === selectedCategoryName ? "selected" : ""
+            }"
+            data-category="${escapeHTML(item.category)}"
+            role="button"
+            tabindex="0"
+            aria-pressed="${
+                item.category === selectedCategoryName ? "true" : "false"
+            }"
+            title="Seleccionar para consultar movimientos"
+        >
 
             <div class="item-top">
                 <span class="item-name">
@@ -437,7 +480,127 @@ function updateBudgets() {
 
         </div>
     `).join("");
+
+    // Mantener seleccionada la categoría si sigue disponible.
+    const selectedExists = categories.some(
+        category => category === selectedCategoryName
+    );
+
+    if (selectedExists) {
+        renderCategoryDetail(selectedCategoryName);
+    } else {
+        selectedCategoryName = null;
+        hideCategoryDetail();
+    }
 }
+
+// =====================================
+// DETALLE DE GASTOS POR CATEGORÍA
+// =====================================
+
+function renderCategoryDetail(category) {
+    const detail = document.getElementById("category-detail");
+
+    if (!detail) return;
+
+    if (!category) {
+        hideCategoryDetail();
+        return;
+    }
+
+    const month = getSelectedMonth();
+
+    const movements = financialData.movements
+        .filter(item =>
+            item.category === category &&
+            getMonthKey(item.date) === month
+        )
+        .sort((a, b) => b.date - a.date);
+
+    const total = movements.reduce(
+        (sum, item) => sum + item.amount,
+        0
+    );
+
+    document.getElementById("category-detail-name").textContent =
+        `Movimientos: ${category}`;
+
+    document.getElementById("category-detail-subtitle").textContent =
+        `${movements.length} movimiento(s) en ${month}`;
+
+    document.getElementById("category-detail-total").textContent =
+        formatMoney(total);
+
+    const tbody = document.getElementById("category-movements-list");
+
+    if (movements.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="3" class="empty-state">
+                    No hay movimientos registrados en esta categoría durante el mes seleccionado.
+                </td>
+            </tr>
+        `;
+    } else {
+        tbody.innerHTML = movements.map(item => `
+            <tr>
+                <td>${formatDate(item.date)}</td>
+                <td>${escapeHTML(item.description || "Sin descripción")}</td>
+                <td class="amount-column">
+                    <strong>${formatMoney(item.amount)}</strong>
+                </td>
+            </tr>
+        `).join("");
+    }
+
+    detail.hidden = false;
+}
+
+function hideCategoryDetail() {
+    const detail = document.getElementById("category-detail");
+
+    if (detail) {
+        detail.hidden = true;
+    }
+}
+
+// SELECCIÓN DE CATEGORÍAS
+document.getElementById("budget-list").addEventListener(
+    "click",
+    function(event) {
+        const item = event.target.closest("[data-category]");
+
+        if (!item) return;
+
+        const category = item.dataset.category;
+
+        selectedCategoryName =
+            selectedCategoryName === category ? null : category;
+
+        updateBudgets();
+    }
+);
+
+// SOPORTE DE TECLADO PARA SELECCIONAR CATEGORÍAS
+document.getElementById("budget-list").addEventListener(
+    "keydown",
+    function(event) {
+        if (event.key !== "Enter" && event.key !== " ") return;
+
+        const item = event.target.closest("[data-category]");
+
+        if (!item) return;
+
+        event.preventDefault();
+
+        const category = item.dataset.category;
+
+        selectedCategoryName =
+            selectedCategoryName === category ? null : category;
+
+        updateBudgets();
+    }
+);
 
 // =====================================
 // PROVISIONES
@@ -475,14 +638,16 @@ function updateProvisions() {
         );
 
         const balance = historicalItems.reduce((sum, item) => {
+            const type = normalizeProvisionType(item.type);
+
             if (
-                item.type === "Saldo inicial" ||
-                item.type === "Aportación"
+                type === "saldo inicial" ||
+                type === "aportacion"
             ) {
                 return sum + item.amount;
             }
 
-            if (item.type === "Compra") {
+            if (type === "compra") {
                 return sum - item.amount;
             }
 
@@ -490,11 +655,15 @@ function updateProvisions() {
         }, 0);
 
         const contributions = currentMonthItems
-            .filter(item => item.type === "Aportación")
+            .filter(item =>
+                normalizeProvisionType(item.type) === "aportacion"
+            )
             .reduce((sum, item) => sum + item.amount, 0);
 
         const purchases = currentMonthItems
-            .filter(item => item.type === "Compra")
+            .filter(item =>
+                normalizeProvisionType(item.type) === "compra"
+            )
             .reduce((sum, item) => sum + item.amount, 0);
 
         return {
@@ -576,6 +745,10 @@ function updateProvisions() {
     updateProvisionDetail(selectedProvision);
 }
 
+// =====================================
+// DETALLE E HISTORIAL DE PROVISIONES
+// =====================================
+
 function updateProvisionDetail(item) {
     const detail = document.getElementById("provision-detail");
 
@@ -594,6 +767,7 @@ function updateProvisionDetail(item) {
         document.getElementById("provision-detail-purchases").textContent =
             formatMoney(0);
 
+        renderProvisionMovements(null);
         return;
     }
 
@@ -608,6 +782,87 @@ function updateProvisionDetail(item) {
 
     document.getElementById("provision-detail-purchases").textContent =
         formatMoney(item.purchases);
+
+    renderProvisionMovements(item.name);
+}
+
+function renderProvisionMovements(provisionName) {
+    const tbody = document.getElementById("provision-movements-list");
+
+    if (!tbody) return;
+
+    if (!provisionName) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="3" class="empty-state">
+                    Selecciona una provisión para consultar sus movimientos.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    const month = getSelectedMonth();
+
+    const monthEnd = getMonthEnd(month);
+
+    // Historial acumulado hasta el mes seleccionado.
+    // Se muestran aportaciones y compras.
+    const movements = financialData.provisions
+        .filter(item =>
+            item.name === provisionName &&
+            item.date <= monthEnd &&
+            (
+                normalizeProvisionType(item.type) === "aportacion" ||
+                normalizeProvisionType(item.type) === "compra"
+            )
+        )
+        .sort((a, b) => b.date - a.date);
+
+    if (movements.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="3" class="empty-state">
+                    No hay aportaciones ni compras registradas para esta provisión.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    tbody.innerHTML = movements.map(item => {
+        const type = normalizeProvisionType(item.type);
+
+        const isPurchase = type === "compra";
+
+        const amount = isPurchase
+            ? -Math.abs(item.amount)
+            : Math.abs(item.amount);
+
+        const typeLabel = isPurchase
+            ? "Compra"
+            : "Aportación";
+
+        return `
+            <tr>
+                <td>${formatDate(item.date)}</td>
+
+                <td>
+                    <span class="provision-movement-type ${
+                        isPurchase ? "purchase" : "contribution"
+                    }">
+                        ${typeLabel}
+                    </span>
+                </td>
+
+                <td class="amount-column">
+                    <strong class="${isPurchase ? "negative" : "positive"}">
+                        ${formatMoney(amount)}
+                    </strong>
+                </td>
+            </tr>
+        `;
+    }).join("");
 }
 
 // SELECCIÓN DE PROVISIONES
@@ -1056,6 +1311,7 @@ async function loadDriveData() {
         })).filter(item => item.date);
 
         selectedProvisionName = null;
+        selectedCategoryName = null;
 
         updateDashboard();
 

@@ -6,24 +6,17 @@
 :root {
     --background: #f4f6fa;
     --surface: #ffffff;
-
     --primary: #243b64;
     --primary-light: #eaf0fa;
-
     --text: #202b3c;
     --muted: #7b8798;
-
     --border: #e6eaf0;
-
     --green: #16845b;
     --green-light: #e7f5ee;
-
     --yellow: #d69b18;
     --yellow-light: #fff5dc;
-
     --red: #d64b4b;
     --red-light: #fceaea;
-
     --radius: 16px;
     --shadow: 0 5px 20px rgba(31, 48, 76, 0.05);
 }
@@ -32,6 +25,10 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
+}
+
+[hidden] {
+    display: none !important;
 }
 
 body {
@@ -46,7 +43,6 @@ input {
     font: inherit;
 }
 
-
 /* =====================================
    HEADER
 ===================================== */
@@ -60,7 +56,6 @@ input {
     max-width: 1200px;
     margin: 0 auto;
     padding: 17px 24px;
-
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -76,17 +71,13 @@ input {
 .brand-icon {
     width: 43px;
     height: 43px;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     background: var(--primary);
     color: white;
-
     font-size: 22px;
     font-weight: 700;
-
     border-radius: 12px;
 }
 
@@ -105,7 +96,6 @@ input {
     display: flex;
     align-items: center;
     gap: 18px;
-
     font-size: 13px;
     color: var(--muted);
 }
@@ -114,17 +104,12 @@ input {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-
     padding: 10px 16px;
-
     background: var(--primary);
     color: white;
-
     border-radius: 9px;
-
     font-size: 13px;
     font-weight: 600;
-
     cursor: pointer;
     transition: background 0.2s ease;
 }
@@ -132,7 +117,6 @@ input {
 .import-button:hover {
     background: #182b4d;
 }
-
 
 /* =====================================
    CONTENEDOR PRINCIPAL
@@ -144,7 +128,6 @@ input {
     padding: 30px 24px 45px;
 }
 
-
 /* =====================================
    BIENVENIDA Y MES
 ===================================== */
@@ -154,7 +137,6 @@ input {
     align-items: center;
     justify-content: space-between;
     gap: 20px;
-
     margin-bottom: 30px;
 }
 
@@ -184,20 +166,16 @@ input {
 
 .month-selector input {
     padding: 10px 12px;
-
     border: 1px solid var(--border);
     border-radius: 9px;
-
     background: white;
     color: var(--text);
-
     outline: none;
 }
 
 .month-selector input:focus {
     border-color: var(--primary);
 }
-
 
 /* =====================================
    SECCIONES
@@ -212,7 +190,6 @@ input {
     align-items: center;
     justify-content: space-between;
     gap: 15px;
-
     margin-bottom: 15px;
 }
 
@@ -228,7 +205,6 @@ input {
     margin-top: 3px;
 }
 
-
 /* =====================================
    TARJETAS DE RESUMEN
 ===================================== */
@@ -237,28 +213,22 @@ input {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
-
     margin-bottom: 17px;
 }
 
 .summary-card {
     min-width: 0;
-
     background: var(--surface);
     border: 1px solid var(--border);
-
     border-radius: var(--radius);
     padding: 20px;
-
     box-shadow: var(--shadow);
 }
 
 .card-label {
     display: block;
-
     font-size: 12px;
     font-weight: 600;
-
     color: var(--muted);
     margin-bottom: 8px;
 }
@@ -266,9 +236,7 @@ input {
 .summary-card h3 {
     font-size: 23px;
     font-weight: 700;
-
     color: var(--primary);
-
     overflow-wrap: anywhere;
 }
 
@@ -285,7 +253,6 @@ input {
     color: white;
 }
 
-
 /* =====================================
    SELECTORES
 ===================================== */
@@ -294,9 +261,7 @@ input {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-
     cursor: pointer;
-
     font-size: 12px;
     font-weight: 600;
     color: var(--muted);
@@ -305,7 +270,6 @@ input {
 .toggle-option input {
     width: 16px;
     height: 16px;
-
     accent-color: var(--primary);
     cursor: pointer;
 }
@@ -319,19 +283,15 @@ input {
     accent-color: white;
 }
 
-
 /* =====================================
    TARJETAS DE CONTENIDO
 ===================================== */
 
 .content-card {
     background: var(--surface);
-
     border: 1px solid var(--border);
     border-radius: var(--radius);
-
     padding: 22px;
-
     box-shadow: var(--shadow);
 }
 
@@ -339,7 +299,6 @@ input {
     display: flex;
     flex-direction: column;
     gap: 5px;
-
     margin-bottom: 20px;
 }
 
@@ -348,7 +307,6 @@ input {
     font-size: 16px;
     font-weight: 700;
 }
-
 
 /* =====================================
    PRESUPUESTOS
@@ -364,6 +322,26 @@ input {
     display: flex;
     flex-direction: column;
     gap: 9px;
+    padding: 8px;
+    margin: -8px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.budget-item:hover {
+    background: #fafbfd;
+}
+
+.budget-item.selected {
+    background: var(--primary-light);
+    border-color: #cbd7eb;
+}
+
+.budget-item:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
 }
 
 .item-top {
@@ -377,6 +355,10 @@ input {
     font-size: 14px;
     font-weight: 600;
     color: var(--text);
+}
+
+.budget-item.selected .item-name {
+    color: var(--primary);
 }
 
 .item-amount {
@@ -398,9 +380,7 @@ input {
 .progress-track {
     width: 100%;
     height: 9px;
-
     overflow: hidden;
-
     background: #edf0f5;
     border-radius: 20px;
 }
@@ -408,9 +388,7 @@ input {
 .progress-fill {
     height: 100%;
     width: 0;
-
     border-radius: 20px;
-
     transition: width 0.4s ease;
 }
 
@@ -426,6 +404,116 @@ input {
     background: var(--red);
 }
 
+/* =====================================
+   DETALLE DE CATEGORÍAS
+===================================== */
+
+.category-detail {
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+}
+
+.category-detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.category-detail-header h3 {
+    color: var(--primary);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.category-detail-header p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 3px;
+}
+
+.category-detail-total {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--primary);
+    white-space: nowrap;
+}
+
+/* =====================================
+   TABLAS DE MOVIMIENTOS
+===================================== */
+
+.movement-table-container {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: white;
+    -webkit-overflow-scrolling: touch;
+}
+
+.movement-table {
+    width: 100%;
+    min-width: 480px;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.movement-table thead {
+    background: #f7f9fc;
+}
+
+.movement-table th {
+    padding: 13px 15px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+
+.movement-table td {
+    padding: 13px 15px;
+    border-top: 1px solid var(--border);
+    color: var(--text);
+}
+
+.movement-table tbody tr:hover {
+    background: #fafbfd;
+}
+
+.movement-table th:last-child,
+.movement-table td:last-child {
+    text-align: right;
+}
+
+.movement-table td:first-child {
+    white-space: nowrap;
+    color: var(--muted);
+}
+
+.movement-table td:last-child {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.movement-table .movement-positive {
+    color: var(--green);
+}
+
+.movement-table .movement-negative {
+    color: var(--red);
+}
+
+.movement-table .empty-state {
+    text-align: center;
+    padding: 25px 15px;
+    color: var(--muted);
+}
 
 /* =====================================
    ESTADOS Y COLORES
@@ -441,13 +529,10 @@ input {
 
 .empty-state {
     padding: 30px 15px;
-
     text-align: center;
-
     font-size: 13px;
     color: var(--muted);
 }
-
 
 /* =====================================
    PROVISIONES
@@ -461,27 +546,17 @@ input {
 
 .provision-item {
     width: 100%;
-
     display: flex;
     flex-direction: column;
     gap: 8px;
-
     padding: 15px;
-
     border: 1px solid var(--border);
     border-radius: 11px;
-
     background: white;
-
     text-align: left;
     color: var(--text);
-
     cursor: pointer;
-
-    transition:
-        border-color 0.2s ease,
-        background 0.2s ease,
-        transform 0.2s ease;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
 }
 
 .provision-item:hover {
@@ -503,7 +578,6 @@ input {
     outline-offset: 3px;
 }
 
-
 /* =====================================
    DETALLE DE PROVISIONES
 ===================================== */
@@ -511,7 +585,6 @@ input {
 .provision-detail {
     margin-top: 25px;
     padding-top: 22px;
-
     border-top: 1px solid var(--border);
 }
 
@@ -525,6 +598,22 @@ input {
     background: #fafbfd;
 }
 
+.provision-movements-detail {
+    margin-top: 25px;
+}
+
+.provision-movements-detail h3 {
+    color: var(--primary);
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.provision-movements-detail p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 15px;
+}
 
 /* =====================================
    FORTUNA NETA
@@ -532,12 +621,9 @@ input {
 
 .net-worth-card {
     background: var(--surface);
-
     border: 1px solid var(--border);
     border-radius: var(--radius);
-
     padding: 24px;
-
     box-shadow: var(--shadow);
 }
 
@@ -556,11 +642,9 @@ input {
 
 .net-worth-header .toggle-option {
     padding: 10px 13px;
-
     background: var(--background);
     border-radius: 9px;
 }
-
 
 /* =====================================
    GRÁFICA
@@ -568,13 +652,10 @@ input {
 
 .chart-container {
     position: relative;
-
     width: 100%;
     height: 310px;
-
     margin: 25px 0 20px;
 }
-
 
 /* =====================================
    DETALLE PATRIMONIAL
@@ -583,9 +664,7 @@ input {
 .net-worth-details {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-
     border-top: 1px solid var(--border);
-
     padding-top: 20px;
     gap: 15px;
 }
@@ -601,7 +680,6 @@ input {
     color: var(--primary);
 }
 
-
 /* =====================================
    FOOTER
 ===================================== */
@@ -610,35 +688,59 @@ input {
     display: flex;
     justify-content: space-between;
     gap: 15px;
-
     padding-top: 20px;
-
     border-top: 1px solid var(--border);
-
     font-size: 11px;
     color: var(--muted);
 }
 
+/* =====================================
+   INDICADORES DE FORTUNA NETA
+===================================== */
+
+.net-worth-indicators {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 22px;
+    margin-bottom: 25px;
+}
+
+.net-worth-indicators .summary-card {
+    padding: 17px;
+    box-shadow: none;
+    background: #fafbfd;
+}
+
+.net-worth-indicators .summary-card h3 {
+    font-size: 20px;
+    overflow-wrap: anywhere;
+}
+
+.net-worth-indicators .item-subtitle {
+    display: block;
+    margin-top: 6px;
+}
 
 /* =====================================
    RESPONSIVE - TABLETS
 ===================================== */
 
 @media (max-width: 900px) {
-
     .summary-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    .net-worth-indicators {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
-
 
 /* =====================================
    RESPONSIVE - CELULARES
 ===================================== */
 
 @media (max-width: 600px) {
-
     .header-content {
         flex-direction: column;
         align-items: flex-start;
@@ -718,19 +820,33 @@ input {
         grid-template-columns: 1fr;
     }
 
+    .net-worth-indicators {
+        grid-template-columns: 1fr;
+    }
+
+    .category-detail-header {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .category-detail-total {
+        font-size: 18px;
+    }
+
+    .movement-table {
+        min-width: 440px;
+    }
+
     .footer {
         flex-direction: column;
     }
-
 }
-
 
 /* =====================================
    PANTALLAS MUY PEQUEÑAS
 ===================================== */
 
 @media (max-width: 360px) {
-
     .brand h1 {
         font-size: 18px;
     }
@@ -742,47 +858,5 @@ input {
 
     .item-name {
         font-size: 13px;
-    }
-
-}
-
-/* =====================================
-   INDICADORES DE FORTUNA NETA
-===================================== */
-
-.net-worth-indicators {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
-
-    margin-top: 22px;
-    margin-bottom: 25px;
-}
-
-.net-worth-indicators .summary-card {
-    padding: 17px;
-    box-shadow: none;
-    background: #fafbfd;
-}
-
-.net-worth-indicators .summary-card h3 {
-    font-size: 20px;
-    overflow-wrap: anywhere;
-}
-
-.net-worth-indicators .item-subtitle {
-    display: block;
-    margin-top: 6px;
-}
-
-@media (max-width: 900px) {
-    .net-worth-indicators {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 600px) {
-    .net-worth-indicators {
-        grid-template-columns: 1fr;
     }
 }
