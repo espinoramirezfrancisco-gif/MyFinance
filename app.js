@@ -15,8 +15,9 @@ let netWorthChart = null;
 let selectedProvisionName = null;
 let selectedCategoryName = null;
 
-// REFERENCIA PERMANENTE AL DETALLE DE CATEGORÍA
+// REFERENCIAS PERMANENTES A LOS DETALLES
 let categoryDetailElement = document.getElementById("category-detail");
+let provisionDetailElement = document.getElementById("provision-detail");
 
 // =====================================
 // UTILIDADES
@@ -331,9 +332,6 @@ function updateBudgets() {
 
     const list = document.getElementById("budget-list");
 
-    // IMPORTANTE:
-    // Si el detalle está dentro de la lista, devolverlo primero
-    // a su posición original antes de reconstruir list.innerHTML.
     if (
         categoryDetailElement &&
         categoryDetailElement.parentElement === list
@@ -493,26 +491,18 @@ function updateBudgets() {
         </div>
     `).join("");
 
-    // BUSCAR LA CATEGORÍA SELECCIONADA EN LA LISTA RECONSTRUIDA.
     const selectedItem = [...list.querySelectorAll("[data-category]")]
         .find(item => item.dataset.category === selectedCategoryName);
 
     if (selectedItem && categoryDetailElement) {
-
-        // Actualizar el contenido del detalle.
         renderCategoryDetail(selectedCategoryName);
-
-        // Insertar el detalle justo debajo de la categoría seleccionada.
         selectedItem.after(categoryDetailElement);
 
     } else {
-
         selectedCategoryName = null;
 
         if (categoryDetailElement) {
             categoryDetailElement.hidden = true;
-
-            // Mantener el contenedor fuera de la lista de categorías.
             list.after(categoryDetailElement);
         }
     }
@@ -603,8 +593,6 @@ document.getElementById("budget-list").addEventListener(
 
         const category = item.dataset.category;
 
-        // Segundo clic en la misma categoría: cerrar detalle.
-        // Clic en otra categoría: cambiar la selección.
         selectedCategoryName =
             selectedCategoryName === category ? null : category;
 
@@ -612,7 +600,6 @@ document.getElementById("budget-list").addEventListener(
     }
 );
 
-// SOPORTE DE TECLADO
 document.getElementById("budget-list").addEventListener(
     "keydown",
     function(event) {
@@ -647,6 +634,15 @@ function updateProvisions() {
 
     const list = document.getElementById("provision-list");
 
+    // Si el detalle está dentro de la lista,
+    // devolverlo antes de reconstruir list.innerHTML.
+    if (
+        provisionDetailElement &&
+        provisionDetailElement.parentElement === list
+    ) {
+        list.after(provisionDetailElement);
+    }
+
     const movementsUntilMonthEnd = financialData.provisions.filter(
         item => item.date <= monthEnd
     );
@@ -670,7 +666,6 @@ function updateProvisions() {
             item => item.name === name
         );
 
-        // SALDO ACUMULADO HISTÓRICO.
         const balance = historicalItems.reduce((sum, item) => {
             const type = normalizeProvisionType(item.type);
 
@@ -688,14 +683,12 @@ function updateProvisions() {
             return sum;
         }, 0);
 
-        // APORTACIONES DEL MES SELECCIONADO.
         const contributions = currentMonthItems
             .filter(item =>
                 normalizeProvisionType(item.type) === "aportacion"
             )
             .reduce((sum, item) => sum + item.amount, 0);
 
-        // COMPRAS DEL MES SELECCIONADO.
         const purchases = currentMonthItems
             .filter(item =>
                 normalizeProvisionType(item.type) === "compra"
@@ -735,15 +728,22 @@ function updateProvisions() {
         `;
 
         updateProvisionDetail(null);
+
+        if (provisionDetailElement) {
+            list.after(provisionDetailElement);
+        }
+
         return;
     }
 
+    // Si la provisión seleccionada ya no existe en el mes,
+    // cerrar el detalle en lugar de seleccionar otra automáticamente.
     const selectedExists = provisionBalances.some(
         item => item.name === selectedProvisionName
     );
 
     if (!selectedExists) {
-        selectedProvisionName = provisionBalances[0].name;
+        selectedProvisionName = null;
     }
 
     list.innerHTML = provisionBalances.map(item => `
@@ -753,6 +753,9 @@ function updateProvisions() {
                 item.name === selectedProvisionName ? "selected" : ""
             }"
             data-provision="${escapeHTML(item.name)}"
+            aria-pressed="${
+                item.name === selectedProvisionName ? "true" : "false"
+            }"
         >
             <div class="item-top">
                 <span class="item-name">
@@ -774,7 +777,25 @@ function updateProvisions() {
         item => item.name === selectedProvisionName
     );
 
-    updateProvisionDetail(selectedProvision);
+    if (selectedProvision && provisionDetailElement) {
+        updateProvisionDetail(selectedProvision);
+
+        const selectedButton = [...list.querySelectorAll("[data-provision]")]
+            .find(button =>
+                button.dataset.provision === selectedProvisionName
+            );
+
+        if (selectedButton) {
+            selectedButton.after(provisionDetailElement);
+        }
+
+    } else {
+        updateProvisionDetail(null);
+
+        if (provisionDetailElement) {
+            list.after(provisionDetailElement);
+        }
+    }
 }
 
 // =====================================
@@ -782,17 +803,21 @@ function updateProvisions() {
 // =====================================
 
 function updateProvisionDetail(item) {
-    const detailElement = document.getElementById("provision-detail");
+    const detailElement = provisionDetailElement;
 
     if (!detailElement) return;
 
-    const nameElement = document.getElementById("provision-detail-name");
-    const balanceElement = document.getElementById("provision-detail-balance");
-    const contributionsElement = document.getElementById("provision-detail-contributions");
-    const purchasesElement = document.getElementById("provision-detail-purchases");
+    const nameElement = detailElement.querySelector("#provision-detail-name");
+    const balanceElement = detailElement.querySelector("#provision-detail-balance");
+    const contributionsElement = detailElement.querySelector("#provision-detail-contributions");
+    const purchasesElement = detailElement.querySelector("#provision-detail-purchases");
 
-    if (!nameElement || !balanceElement ||
-        !contributionsElement || !purchasesElement) {
+    if (
+        !nameElement ||
+        !balanceElement ||
+        !contributionsElement ||
+        !purchasesElement
+    ) {
         console.error("Faltan elementos HTML en provision-detail.");
         return;
     }
@@ -820,7 +845,9 @@ function updateProvisionDetail(item) {
 }
 
 function renderProvisionMovements(provisionName) {
-    const tbody = document.getElementById("provision-movements-list");
+    const tbody = provisionDetailElement
+        ? provisionDetailElement.querySelector("#provision-movements-list")
+        : null;
 
     if (!tbody) return;
 
@@ -901,7 +928,14 @@ document.getElementById("provision-list").addEventListener(
 
         if (!button || !this.contains(button)) return;
 
-        selectedProvisionName = button.dataset.provision;
+        const provisionName = button.dataset.provision;
+
+        // Segundo clic en la misma provisión: cerrar detalle.
+        // Clic en otra provisión: cambiar el detalle seleccionado.
+        selectedProvisionName =
+            selectedProvisionName === provisionName
+                ? null
+                : provisionName;
 
         updateProvisions();
     }
@@ -993,7 +1027,6 @@ function updateNetWorth() {
     document.getElementById("net-worth-provisions").textContent =
         formatMoney(current.provisions);
 
-    // VARIACIÓN MENSUAL
     if (previous) {
         const previousValue = calculateNetWorth(
             previous,
@@ -1030,7 +1063,6 @@ function updateNetWorth() {
         updateTrend(null);
     }
 
-    // VARIACIÓN ACUMULADA
     const firstRecord = history[0];
 
     const firstValue = calculateNetWorth(
@@ -1055,7 +1087,6 @@ function updateNetWorth() {
         ? `${accumulatedPercentage.toFixed(2)}% desde el primer registro`
         : "Sin base para calcular porcentaje";
 
-    // MÁXIMO HISTÓRICO
     const historicalValues = history.map(item => ({
         date: item.date,
         value: calculateNetWorth(item, includeProvisions)
