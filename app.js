@@ -20,37 +20,19 @@ let categoryDetailElement = null;
 let provisionDetailElement = null;
 
 function getCategoryDetailElement() {
-    return categoryDetailElement ||
-        document.getElementById("category-detail");
+    if (!categoryDetailElement) {
+        categoryDetailElement = document.getElementById("category-detail");
+    }
+
+    return categoryDetailElement;
 }
 
 function getProvisionDetailElement() {
-    return provisionDetailElement ||
-        document.getElementById("provision-detail");
-}
-
-const currencyFormatter = new Intl.NumberFormat("es-MX", {
-    style: "currency",
-    currency: "MXN",
-    maximumFractionDigits: 2
-});
-
-function formatMoney(value) {
-    return currencyFormatter.format(Number(value) || 0);
-}
-
-function parseNumber(value) {
-    if (typeof value === "number") return value;
-
-    if (value === null || value === undefined || value === "") {
-        return 0;
+    if (!provisionDetailElement) {
+        provisionDetailElement = document.getElementById("provision-detail");
     }
 
-    const number = Number(
-        String(value).replace(/[$,\s]/g, "")
-    );
-
-    return Number.isFinite(number) ? number : 0;
+    return provisionDetailElement;
 }
 
 // =====================================
