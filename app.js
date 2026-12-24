@@ -138,6 +138,81 @@ function isLoanCategory(category) {
     return normalizeCategory(category) === "prestamos";
 }
 
+/* =====================================
+   SINCRONIZACIÓN CON GOOGLE DRIVE
+===================================== */
+
+async function loadDriveData() {
+    const response = await fetch("/api/drive/read", {
+        method: "GET",
+        credentials: "same-origin",
+        cache: "no-store"
+    });
+
+    if (!response.ok) {
+        throw new Error("No se pudieron recuperar los datos de Drive.");
+    }
+
+    const result = await response.json();
+    const data = result.data || result;
+
+    if (
+        !Array.isArray(data.budgets) ||
+        !Array.isArray(data.movements) ||
+        !Array.isArray(data.provisions) ||
+        !Array.isArray(data.netWorth)
+    ) {
+        throw new Error("La información recibida de Drive no tiene el formato esperado.");
+    }
+
+    financialData = {
+        budgets: data.budgets,
+
+        movements: data.movements.map(item => ({
+            ...item,
+            date: parseDate(item.date)
+        })).filter(item => item.date),
+
+        provisions: data.provisions.map(item => ({
+            ...item,
+            date: parseDate(item.date)
+        })).filter(item => item.date),
+
+        netWorth: data.netWorth.map(item => ({
+            ...item,
+            date: parseDate(item.date)
+        })).filter(item => item.date)
+    };
+
+    selectedProvisionName = null;
+
+    updateDashboard();
+
+    document.getElementById("import-status").textContent =
+        "Información sincronizada desde Google Drive.";
+}
+
+async function saveDriveData() {
+    const response = await fetch("/api/drive/save", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(financialData)
+    });
+
+    if (!response.ok) {
+        const error = await response.text();
+
+        throw new Error(
+            "No se pudieron guardar los datos en Drive: " + error
+        );
+    }
+
+    return true;
+}
+
 // IMPORTACIÓN DEL EXCEL
 document.getElementById("excel-file").addEventListener(
     "change",
@@ -218,13 +293,20 @@ document.getElementById("excel-file").addEventListener(
             updateDashboard();
 
             document.getElementById("import-status").textContent =
-                `Archivo cargado: ${file.name}`;
+                "Excel procesado. Guardando en Google Drive...";
 
-        } catch (error) {
-            alert("No se pudo importar el Excel: " + error.message);
+            await saveDriveData();
 
             document.getElementById("import-status").textContent =
-                "Error al importar el archivo.";
+                `Excel cargado y sincronizado: ${file.name}`;
+
+        } catch (error) {
+            console.error("Error al importar o sincronizar:", error);
+
+            alert("No se pudo completar la operación: " + error.message);
+
+            document.getElementById("import-status").textContent =
+                "Error al importar o sincronizar el archivo.";
         }
     }
 );
@@ -245,7 +327,6 @@ function updateBudgets() {
     const loanToggle = document.getElementById("loan-toggle");
     const includeLoans = loanToggle ? loanToggle.checked : false;
 
-    // Movimientos considerados para el resumen rápido
     const summaryMovements = includeLoans
         ? allMovements
         : allMovements.filter(item => !isLoanCategory(item.category));
@@ -283,10 +364,6 @@ function updateBudgets() {
         usageElement.textContent = `${budgetUsage.toFixed(1)}%`;
         usageElement.classList.toggle("negative", budgetUsage > 100);
     }
-
-    // PRESUPUESTO POR CATEGORÍA
-    // Siempre aparecen todas las categorías,
-    // independientemente del selector de préstamos.
 
     const list = document.getElementById("budget-list");
 
@@ -353,8 +430,6 @@ function updateBudgets() {
         };
     });
 
-    // Primero excedidas por mayor exceso.
-    // Después, las demás por mayor gasto.
     categoryData.sort((a, b) => {
         if (a.isExceeded && !b.isExceeded) return -1;
         if (!a.isExceeded && b.isExceeded) return 1;
@@ -495,7 +570,6 @@ function updateProvisions() {
         };
     });
 
-    // Orden ascendente: saldos negativos primero.
     provisionBalances.sort(
         (a, b) => a.balance - b.balance
     );
@@ -526,7 +600,6 @@ function updateProvisions() {
         return;
     }
 
-    // Conservar selección si sigue existiendo.
     const selectedExists = provisionBalances.some(
         item => item.name === selectedProvisionName
     );
@@ -701,7 +774,6 @@ function updateNetWorth() {
     document.getElementById("net-worth-provisions").textContent =
         formatMoney(current.provisions);
 
-    // VARIACIÓN MENSUAL
     if (previous) {
         const previousValue = calculateNetWorth(
             previous,
@@ -738,7 +810,6 @@ function updateNetWorth() {
         updateTrend(null);
     }
 
-    // VARIACIÓN ACUMULADA DESDE EL PRIMER REGISTRO
     const firstRecord = history[0];
 
     const firstValue = calculateNetWorth(
@@ -763,7 +834,6 @@ function updateNetWorth() {
         ? `${accumulatedPercentage.toFixed(2)}% desde el primer registro`
         : "Sin base para calcular porcentaje";
 
-    // MÁXIMO HISTÓRICO HASTA EL MES SELECCIONADO
     const historicalValues = history.map(item => ({
         date: item.date,
         value: calculateNetWorth(item, includeProvisions)
@@ -1016,3 +1086,16 @@ function initializeDashboard() {
 }
 
 initializeDashboard();
+
+// RECUPERAR INFORMACIÓN DESDE GOOGLE DRIVE
+(async function() {
+    try {
+        await loadDriveData();
+
+    } catch (error) {
+        console.error("Error al sincronizar:", error);
+
+        document.getElementById("import-status").textContent =
+            "No se pudo sincronizar con Google Drive. Puedes importar tu Excel.";
+    }
+})();
