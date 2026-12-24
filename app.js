@@ -15,10 +15,27 @@ let netWorthChart = null;
 let selectedProvisionName = null;
 let selectedCategoryName = null;
 
-// Referencias persistentes a los detalles.
-// Esto permite moverlos sin perder sus elementos HTML.
-const categoryDetailElement = document.getElementById("category-detail");
-const provisionDetailElement = document.getElementById("provision-detail");
+// REFERENCIAS A LOS DETALLES
+// Se obtienen de forma diferida para evitar referencias null
+// si el HTML todavía no está disponible.
+let categoryDetailElement = null;
+let provisionDetailElement = null;
+
+function getCategoryDetailElement() {
+    if (!categoryDetailElement) {
+        categoryDetailElement = document.getElementById("category-detail");
+    }
+
+    return categoryDetailElement;
+}
+
+function getProvisionDetailElement() {
+    if (!provisionDetailElement) {
+        provisionDetailElement = document.getElementById("provision-detail");
+    }
+
+    return provisionDetailElement;
+}
 
 const currencyFormatter = new Intl.NumberFormat("es-MX", {
     style: "currency",
@@ -329,8 +346,15 @@ function updateBudgets() {
         usageElement.classList.toggle("negative", budgetUsage > 100);
     }
 
-    // PRESUPUESTO POR CATEGORÍA
     const list = document.getElementById("budget-list");
+    const detailElement = getCategoryDetailElement();
+
+    // IMPORTANTE:
+    // Retirar el detalle antes de reconstruir la lista.
+    // Así no se elimina accidentalmente al usar innerHTML.
+    if (detailElement) {
+        detailElement.remove();
+    }
 
     const categories = [...new Set([
         ...budgets.map(item => item.category),
@@ -345,7 +369,11 @@ function updateBudgets() {
         `;
 
         selectedCategoryName = null;
-        hideCategoryDetail();
+
+        if (detailElement) {
+            detailElement.hidden = true;
+        }
+
         return;
     }
 
@@ -422,7 +450,6 @@ function updateBudgets() {
             }"
             title="Seleccionar para consultar movimientos"
         >
-
             <div class="item-top">
                 <span class="item-name">
                     ${escapeHTML(item.category)}
@@ -481,20 +508,22 @@ function updateBudgets() {
                     `
                     : ""
             }
-
         </div>
     `).join("");
 
-    // COLOCAR EL DETALLE JUSTO DEBAJO DE LA CATEGORÍA
+    // REINSERTAR EL DETALLE DEBAJO DE LA CATEGORÍA SELECCIONADA.
     const selectedItem = [...list.querySelectorAll("[data-category]")]
         .find(item => item.dataset.category === selectedCategoryName);
 
-    if (selectedItem) {
+    if (selectedItem && detailElement) {
         renderCategoryDetail(selectedCategoryName);
-        selectedItem.after(categoryDetailElement);
+        selectedItem.after(detailElement);
     } else {
         selectedCategoryName = null;
-        hideCategoryDetail();
+
+        if (detailElement) {
+            detailElement.hidden = true;
+        }
     }
 }
 
@@ -503,7 +532,9 @@ function updateBudgets() {
 // =====================================
 
 function renderCategoryDetail(category) {
-    if (!categoryDetailElement || !category) {
+    const detailElement = getCategoryDetailElement();
+
+    if (!detailElement || !category) {
         hideCategoryDetail();
         return;
     }
@@ -555,22 +586,27 @@ function renderCategoryDetail(category) {
         `).join("");
     }
 
-    categoryDetailElement.hidden = false;
+    detailElement.hidden = false;
 }
 
 function hideCategoryDetail() {
-    if (categoryDetailElement) {
-        categoryDetailElement.hidden = true;
+    const detailElement = getCategoryDetailElement();
+
+    if (detailElement) {
+        detailElement.hidden = true;
     }
 }
 
+// =====================================
 // SELECCIÓN DE CATEGORÍAS
+// =====================================
+
 document.getElementById("budget-list").addEventListener(
     "click",
     function(event) {
         const item = event.target.closest("[data-category]");
 
-        if (!item) return;
+        if (!item || !this.contains(item)) return;
 
         const category = item.dataset.category;
 
@@ -589,7 +625,7 @@ document.getElementById("budget-list").addEventListener(
 
         const item = event.target.closest("[data-category]");
 
-        if (!item) return;
+        if (!item || !this.contains(item)) return;
 
         event.preventDefault();
 
@@ -613,6 +649,14 @@ function updateProvisions() {
 
     const monthStart = getMonthStart(month);
     const monthEnd = getMonthEnd(month);
+
+    const list = document.getElementById("provision-list");
+    const detailElement = getProvisionDetailElement();
+
+    // RETIRAR EL DETALLE ANTES DE RECONSTRUIR LA LISTA.
+    if (detailElement) {
+        detailElement.remove();
+    }
 
     const movementsUntilMonthEnd = financialData.provisions.filter(
         item => item.date <= monthEnd
@@ -692,8 +736,6 @@ function updateProvisions() {
     document.getElementById("provision-count").textContent =
         provisionBalances.length;
 
-    const list = document.getElementById("provision-list");
-
     if (provisionBalances.length === 0) {
         selectedProvisionName = null;
 
@@ -723,7 +765,6 @@ function updateProvisions() {
             }"
             data-provision="${escapeHTML(item.name)}"
         >
-
             <div class="item-top">
                 <span class="item-name">
                     ${escapeHTML(item.name)}
@@ -737,7 +778,6 @@ function updateProvisions() {
             <span class="item-subtitle">
                 Saldo disponible de esta provisión
             </span>
-
         </button>
     `).join("");
 
@@ -747,12 +787,12 @@ function updateProvisions() {
 
     updateProvisionDetail(selectedProvision);
 
-    // COLOCAR EL DETALLE JUSTO DEBAJO DE LA PROVISIÓN.
+    // REINSERTAR EL DETALLE DEBAJO DE LA PROVISIÓN SELECCIONADA.
     const selectedButton = [...list.querySelectorAll("[data-provision]")]
         .find(button => button.dataset.provision === selectedProvisionName);
 
-    if (selectedButton && provisionDetailElement) {
-        selectedButton.after(provisionDetailElement);
+    if (selectedButton && detailElement) {
+        selectedButton.after(detailElement);
     }
 }
 
@@ -761,10 +801,12 @@ function updateProvisions() {
 // =====================================
 
 function updateProvisionDetail(item) {
-    if (!provisionDetailElement) return;
+    const detailElement = getProvisionDetailElement();
+
+    if (!detailElement) return;
 
     if (!item) {
-        provisionDetailElement.hidden = true;
+        detailElement.hidden = true;
 
         document.getElementById("provision-detail-name").textContent =
             "Selecciona una provisión";
@@ -796,7 +838,7 @@ function updateProvisionDetail(item) {
 
     renderProvisionMovements(item.name);
 
-    provisionDetailElement.hidden = false;
+    detailElement.hidden = false;
 }
 
 function renderProvisionMovements(provisionName) {
@@ -882,7 +924,7 @@ document.getElementById("provision-list").addEventListener(
     function(event) {
         const button = event.target.closest("[data-provision]");
 
-        if (!button) return;
+        if (!button || !this.contains(button)) return;
 
         selectedProvisionName = button.dataset.provision;
 
@@ -1407,5 +1449,5 @@ function initializeDashboard() {
 
 initializeDashboard();
 
-// Recuperar información guardada en Google Drive
+// RECUPERAR INFORMACIÓN GUARDADA EN GOOGLE DRIVE
 loadDriveData();
