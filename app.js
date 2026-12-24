@@ -16,25 +16,17 @@ let selectedProvisionName = null;
 let selectedCategoryName = null;
 
 // REFERENCIAS A LOS DETALLES
-// Se obtienen de forma diferida para evitar referencias null
-// si el HTML todavía no está disponible.
 let categoryDetailElement = null;
 let provisionDetailElement = null;
 
 function getCategoryDetailElement() {
-    if (!categoryDetailElement) {
-        categoryDetailElement = document.getElementById("category-detail");
-    }
-
-    return categoryDetailElement;
+    return categoryDetailElement ||
+        document.getElementById("category-detail");
 }
 
 function getProvisionDetailElement() {
-    if (!provisionDetailElement) {
-        provisionDetailElement = document.getElementById("provision-detail");
-    }
-
-    return provisionDetailElement;
+    return provisionDetailElement ||
+        document.getElementById("provision-detail");
 }
 
 const currencyFormatter = new Intl.NumberFormat("es-MX", {
@@ -349,9 +341,7 @@ function updateBudgets() {
     const list = document.getElementById("budget-list");
     const detailElement = getCategoryDetailElement();
 
-    // IMPORTANTE:
-    // Retirar el detalle antes de reconstruir la lista.
-    // Así no se elimina accidentalmente al usar innerHTML.
+    // RETIRAR EL DETALLE ANTES DE RECONSTRUIR LA LISTA.
     if (detailElement) {
         detailElement.remove();
     }
@@ -541,8 +531,6 @@ function renderCategoryDetail(category) {
 
     const month = getSelectedMonth();
 
-    // SOLO MOVIMIENTOS DEL MES SELECCIONADO.
-    // ORDEN: DEL MÁS ANTIGUO AL MÁS RECIENTE.
     const movements = financialData.movements
         .filter(item =>
             item.category === category &&
@@ -555,16 +543,24 @@ function renderCategoryDetail(category) {
         0
     );
 
-    document.getElementById("category-detail-name").textContent =
-        `Movimientos: ${category}`;
+    // BUSCAR LOS ELEMENTOS DENTRO DEL CONTENEDOR DEL DETALLE.
+    // FUNCIONA AUNQUE TEMPORALMENTE ESTÉ SEPARADO DEL DOM.
+    const nameElement = detailElement.querySelector("#category-detail-name");
+    const subtitleElement = detailElement.querySelector("#category-detail-subtitle");
+    const totalElement = detailElement.querySelector("#category-detail-total");
+    const tbody = detailElement.querySelector("#category-movements-list");
 
-    document.getElementById("category-detail-subtitle").textContent =
+    if (!nameElement || !subtitleElement || !totalElement || !tbody) {
+        console.error("Faltan elementos HTML en category-detail.");
+        return;
+    }
+
+    nameElement.textContent = `Movimientos: ${category}`;
+
+    subtitleElement.textContent =
         `${movements.length} movimiento(s) en ${month}`;
 
-    document.getElementById("category-detail-total").textContent =
-        formatMoney(total);
-
-    const tbody = document.getElementById("category-movements-list");
+    totalElement.textContent = formatMoney(total);
 
     if (movements.length === 0) {
         tbody.innerHTML = `
@@ -681,7 +677,7 @@ function updateProvisions() {
             item => item.name === name
         );
 
-        // EL SALDO SIGUE SIENDO ACUMULADO HISTÓRICO.
+        // SALDO ACUMULADO HISTÓRICO.
         const balance = historicalItems.reduce((sum, item) => {
             const type = normalizeProvisionType(item.type);
 
@@ -805,36 +801,35 @@ function updateProvisionDetail(item) {
 
     if (!detailElement) return;
 
+    // BUSCAR LOS ELEMENTOS DENTRO DEL CONTENEDOR.
+    // NO USAR document.getElementById() AQUÍ.
+    const nameElement = detailElement.querySelector("#provision-detail-name");
+    const balanceElement = detailElement.querySelector("#provision-detail-balance");
+    const contributionsElement = detailElement.querySelector("#provision-detail-contributions");
+    const purchasesElement = detailElement.querySelector("#provision-detail-purchases");
+
+    if (!nameElement || !balanceElement ||
+        !contributionsElement || !purchasesElement) {
+        console.error("Faltan elementos HTML en provision-detail.");
+        return;
+    }
+
     if (!item) {
         detailElement.hidden = true;
 
-        document.getElementById("provision-detail-name").textContent =
-            "Selecciona una provisión";
-
-        document.getElementById("provision-detail-balance").textContent =
-            formatMoney(0);
-
-        document.getElementById("provision-detail-contributions").textContent =
-            formatMoney(0);
-
-        document.getElementById("provision-detail-purchases").textContent =
-            formatMoney(0);
+        nameElement.textContent = "Selecciona una provisión";
+        balanceElement.textContent = formatMoney(0);
+        contributionsElement.textContent = formatMoney(0);
+        purchasesElement.textContent = formatMoney(0);
 
         renderProvisionMovements(null);
         return;
     }
 
-    document.getElementById("provision-detail-name").textContent =
-        item.name;
-
-    document.getElementById("provision-detail-balance").textContent =
-        formatMoney(item.balance);
-
-    document.getElementById("provision-detail-contributions").textContent =
-        formatMoney(item.contributions);
-
-    document.getElementById("provision-detail-purchases").textContent =
-        formatMoney(item.purchases);
+    nameElement.textContent = item.name;
+    balanceElement.textContent = formatMoney(item.balance);
+    contributionsElement.textContent = formatMoney(item.contributions);
+    purchasesElement.textContent = formatMoney(item.purchases);
 
     renderProvisionMovements(item.name);
 
@@ -842,7 +837,11 @@ function updateProvisionDetail(item) {
 }
 
 function renderProvisionMovements(provisionName) {
-    const tbody = document.getElementById("provision-movements-list");
+    const detailElement = getProvisionDetailElement();
+
+    if (!detailElement) return;
+
+    const tbody = detailElement.querySelector("#provision-movements-list");
 
     if (!tbody) return;
 
