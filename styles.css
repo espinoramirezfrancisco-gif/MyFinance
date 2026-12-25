@@ -1293,9 +1293,10 @@ input {
     }
 }
 
+/* LOGO MYFINANCE */
 .brand-logo {
-    width: 42px;
-    height: 42px;
+    width: 54px;
+    height: 54px;
     object-fit: contain;
     border-radius: 10px;
     flex-shrink: 0;
