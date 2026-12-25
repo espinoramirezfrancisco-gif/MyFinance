@@ -1,4 +1,4 @@
-```css
+
 /* =====================================
    MYFINANCE - ESTILOS GENERALES
 ===================================== */
@@ -180,8 +180,6 @@ input {
     align-items: stretch;
 }
 
-/* SIDEBAR */
-
 .sidebar {
     position: sticky;
     top: 0;
@@ -309,8 +307,6 @@ input {
     color: #91a2bd;
     font-size: 11px;
 }
-
-/* FONDO DEL MENÚ MÓVIL */
 
 .sidebar-backdrop {
     display: none;
@@ -543,12 +539,42 @@ input {
     color: rgba(255, 255, 255, 0.75);
 }
 
+/* =====================================
+   TARJETA DESTACADA - TASAS DE AHORRO
+   COMPATIBILIDAD CON AMBAS CLASES HTML
+===================================== */
+
+.savings-card.highlight-card,
+.summary-card.highlight-card {
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+.savings-card.highlight-card .card-label,
+.summary-card.highlight-card .card-label {
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.savings-card.highlight-card h3,
+.summary-card.highlight-card h3 {
+    color: #ffffff;
+}
+
+.savings-card.highlight-card .item-subtitle,
+.summary-card.highlight-card .item-subtitle {
+    color: rgba(255, 255, 255, 0.75);
+}
+
 /* Diferencia monetaria de ahorro */
 
 #savings-rate-difference {
+    display: block;
+    margin-top: 7px;
     font-variant-numeric: tabular-nums;
     transition: color 0.2s ease;
 }
+
+/* Colores normales fuera de la tarjeta azul */
 
 #savings-rate-difference.positive {
     color: var(--green) !important;
@@ -556,6 +582,17 @@ input {
 
 #savings-rate-difference.negative {
     color: var(--red) !important;
+}
+
+/* Mantener texto blanco dentro de la tarjeta azul */
+
+.savings-card.highlight-card #savings-rate-difference,
+.summary-card.highlight-card #savings-rate-difference,
+.savings-card.highlight-card #savings-rate-difference.positive,
+.savings-card.highlight-card #savings-rate-difference.negative,
+.summary-card.highlight-card #savings-rate-difference.positive,
+.summary-card.highlight-card #savings-rate-difference.negative {
+    color: #ffffff !important;
 }
 
 .savings-explanation {
@@ -885,12 +922,6 @@ input {
     color: var(--red);
 }
 
-.movement-table .empty-state {
-    text-align: center;
-    padding: 25px 15px;
-    color: var(--muted);
-}
-
 /* =====================================
    ESTADOS Y COLORES
 ===================================== */
@@ -907,6 +938,12 @@ input {
     padding: 30px 15px;
     text-align: center;
     font-size: 13px;
+    color: var(--muted);
+}
+
+.movement-table .empty-state {
+    text-align: center;
+    padding: 25px 15px;
     color: var(--muted);
 }
 
@@ -1059,15 +1096,15 @@ input {
     font-weight: 700;
 }
 
+/* =====================================
+   INDICADORES DE FORTUNA NETA
+===================================== */
+
 .net-worth-header .toggle-option {
     padding: 10px 13px;
     background: var(--background);
     border-radius: 9px;
 }
-
-/* =====================================
-   INDICADORES DE FORTUNA NETA
-===================================== */
 
 .net-worth-indicators {
     display: grid;
@@ -1273,8 +1310,6 @@ input {
         transform: translateX(0);
     }
 
-    /* Fondo oscuro al abrir el menú */
-
     .sidebar-backdrop {
         display: block;
         position: fixed;
@@ -1370,16 +1405,12 @@ input {
         font-size: 25px;
     }
 
-    /* Interruptor de préstamos en celular */
-
     .savings-loan-toggle {
         width: 100%;
         margin: 0 0 17px;
         justify-content: flex-start;
         padding: 12px 14px;
     }
-
-    /* Gráficas desplazables en celular */
 
     .chart-scroll-container {
         padding-bottom: 10px;
@@ -1517,4 +1548,3 @@ input {
         padding: 15px;
     }
 }
-```
