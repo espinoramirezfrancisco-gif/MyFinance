@@ -796,9 +796,10 @@ function shouldIncludeSavingsLoans() {
 }
 
 // Calcula ingresos, gastos, ahorro y tasa de un mes.
-// El interruptor controla los préstamos tanto en los datos reales
-// como en los presupuestados.
-function calculateSavingsData(month, includeLoans = shouldIncludeSavingsLoans()) {
+function calculateSavingsData(
+    month,
+    includeLoans = shouldIncludeSavingsLoans()
+) {
     const monthBudgets = financialData.budgets.filter(
         item => item.month === month
     );
@@ -864,29 +865,87 @@ function calculateSavingsData(month, includeLoans = shouldIncludeSavingsLoans())
         ? (actualSavings / actualIncome) * 100
         : null;
 
-    // DISPONIBILIDAD DE DATOS PARA LA COMPARACIÓN
+    // DISPONIBILIDAD DE DATOS
     const hasBudgetedIncome = budgetedIncomeItems.length > 0;
-    const hasActualIncome = actualIncomeItems.length > 0;
+    const hasBudgetedExpenses = budgetedExpenseItems.length > 0;
 
-    // DIFERENCIA MONETARIA ENTRE AHORRO REAL Y PRESUPUESTADO
+    const hasActualIncome = actualIncomeItems.length > 0;
+    const hasActualExpenses = actualExpenseItems.length > 0;
+
+    // DIFERENCIAS
+    const incomeDifference =
+        hasBudgetedIncome && hasActualIncome
+            ? actualIncome - budgetedIncome
+            : null;
+
+    // En gastos, una diferencia positiva significa que gastaste menos.
+    const expensesDifference =
+        hasBudgetedExpenses && hasActualExpenses
+            ? budgetedExpenses - actualExpenses
+            : null;
+
+    // Se conserva el criterio anterior para la comparación de ahorro.
     const savingsDifference =
-        hasActualIncome && hasBudgetedIncome
+        hasBudgetedIncome && hasActualIncome
             ? actualSavings - budgetedSavings
+            : null;
+
+    // Variaciones porcentuales respecto al presupuesto.
+    const incomePercentageDifference =
+        incomeDifference !== null && budgetedIncome !== 0
+            ? (incomeDifference / Math.abs(budgetedIncome)) * 100
+            : null;
+
+    const expensesPercentageDifference =
+        expensesDifference !== null && budgetedExpenses !== 0
+            ? (expensesDifference / Math.abs(budgetedExpenses)) * 100
+            : null;
+
+    const savingsPercentageDifference =
+        savingsDifference !== null && budgetedSavings !== 0
+            ? (savingsDifference / Math.abs(budgetedSavings)) * 100
+            : null;
+
+    // Diferencia entre las tasas, expresada en puntos porcentuales.
+    const savingsRateDifference =
+        actualRate !== null && budgetedRate !== null
+            ? actualRate - budgetedRate
             : null;
 
     return {
         month,
+
         budgetedIncome,
         budgetedExpenses,
         budgetedSavings,
         budgetedRate,
+
         actualIncome,
         actualExpenses,
         actualSavings,
         actualRate,
-        savingsDifference
+
+        hasBudgetedIncome,
+        hasBudgetedExpenses,
+        hasActualIncome,
+        hasActualExpenses,
+
+        incomeDifference,
+        incomePercentageDifference,
+
+        expensesDifference,
+        expensesPercentageDifference,
+
+        savingsDifference,
+        savingsPercentageDifference,
+
+        savingsRateDifference
     };
 }
+
+// =====================================
+// COLORES Y FORMATO DE COMPARACIONES
+// =====================================
 
 // Asigna color según el resultado de una comparación.
 function setSavingsComparisonColor(element, value) {
@@ -898,7 +957,11 @@ function setSavingsComparisonColor(element, value) {
         "neutral"
     );
 
-    if (value === null || value === undefined || !Number.isFinite(value)) {
+    if (
+        value === null ||
+        value === undefined ||
+        !Number.isFinite(value)
+    ) {
         element.classList.add("neutral");
         return;
     }
@@ -912,7 +975,64 @@ function setSavingsComparisonColor(element, value) {
     }
 }
 
-// Actualiza las tarjetas de la página de tasas de ahorro.
+// Actualiza una comparación monetaria.
+function updateMoneyComparison(elementId, value) {
+    const element = document.getElementById(elementId);
+
+    if (!element) return;
+
+    if (value === null || !Number.isFinite(value)) {
+        element.textContent = "No disponible";
+        setSavingsComparisonColor(element, null);
+        return;
+    }
+
+    element.textContent =
+        `${value > 0 ? "+" : ""}${formatMoney(value)}`;
+
+    setSavingsComparisonColor(element, value);
+}
+
+// Actualiza una comparación porcentual.
+function updatePercentageComparison(elementId, value) {
+    const element = document.getElementById(elementId);
+
+    if (!element) return;
+
+    if (value === null || !Number.isFinite(value)) {
+        element.textContent = "No disponible";
+        setSavingsComparisonColor(element, null);
+        return;
+    }
+
+    element.textContent =
+        `${value > 0 ? "+" : ""}${value.toFixed(1)}% vs. presupuesto`;
+
+    setSavingsComparisonColor(element, value);
+}
+
+// Actualiza una diferencia expresada en puntos porcentuales.
+function updatePointsComparison(elementId, value) {
+    const element = document.getElementById(elementId);
+
+    if (!element) return;
+
+    if (value === null || !Number.isFinite(value)) {
+        element.textContent = "No disponible";
+        setSavingsComparisonColor(element, null);
+        return;
+    }
+
+    element.textContent =
+        `${value > 0 ? "+" : ""}${value.toFixed(1)} puntos porcentuales`;
+
+    setSavingsComparisonColor(element, value);
+}
+
+// =====================================
+// ACTUALIZAR TARJETAS DE TASAS DE AHORRO
+// =====================================
+
 function updateSavingsRates() {
     const month = getSelectedMonth();
 
@@ -920,28 +1040,26 @@ function updateSavingsRates() {
 
     const data = calculateSavingsData(month);
 
+    // =====================================
     // INDICADORES REALES
-    const realIncomeElement = document.getElementById("savings-real-income");
-    const realExpensesElement = document.getElementById("savings-real-expenses");
-    const realAmountElement = document.getElementById("savings-real-amount");
-    const realRateElement = document.getElementById("savings-real-rate");
+    // =====================================
 
-    // INDICADORES PRESUPUESTADOS
-    const budgetIncomeElement = document.getElementById("savings-budget-income");
-    const budgetExpensesElement = document.getElementById("savings-budget-expenses");
-    const budgetAmountElement = document.getElementById("savings-budget-amount");
-    const budgetRateElement = document.getElementById("savings-budget-rate");
-
-    // ELEMENTOS DE COMPARACIÓN DEL HTML ACTUALIZADO
-    const differenceElement = document.getElementById(
-        "savings-rate-difference"
+    const realIncomeElement = document.getElementById(
+        "savings-real-income"
     );
 
-    const percentageDifferenceElement = document.getElementById(
-        "savings-rate-percentage-difference"
+    const realExpensesElement = document.getElementById(
+        "savings-real-expenses"
     );
 
-    // INDICADORES REALES
+    const realAmountElement = document.getElementById(
+        "savings-real-amount"
+    );
+
+    const realRateElement = document.getElementById(
+        "savings-real-rate"
+    );
+
     if (realIncomeElement) {
         realIncomeElement.textContent = formatMoney(data.actualIncome);
     }
@@ -952,6 +1070,7 @@ function updateSavingsRates() {
 
     if (realAmountElement) {
         realAmountElement.textContent = formatMoney(data.actualSavings);
+
         realAmountElement.classList.toggle(
             "negative",
             data.actualSavings < 0
@@ -960,13 +1079,33 @@ function updateSavingsRates() {
 
     if (realRateElement) {
         realRateElement.textContent = formatPercentage(data.actualRate);
+
         realRateElement.classList.toggle(
             "negative",
             data.actualRate !== null && data.actualRate < 0
         );
     }
 
+    // =====================================
     // INDICADORES PRESUPUESTADOS
+    // =====================================
+
+    const budgetIncomeElement = document.getElementById(
+        "savings-budget-income"
+    );
+
+    const budgetExpensesElement = document.getElementById(
+        "savings-budget-expenses"
+    );
+
+    const budgetAmountElement = document.getElementById(
+        "savings-budget-amount"
+    );
+
+    const budgetRateElement = document.getElementById(
+        "savings-budget-rate"
+    );
+
     if (budgetIncomeElement) {
         budgetIncomeElement.textContent = formatMoney(data.budgetedIncome);
     }
@@ -977,6 +1116,7 @@ function updateSavingsRates() {
 
     if (budgetAmountElement) {
         budgetAmountElement.textContent = formatMoney(data.budgetedSavings);
+
         budgetAmountElement.classList.toggle(
             "negative",
             data.budgetedSavings < 0
@@ -985,6 +1125,7 @@ function updateSavingsRates() {
 
     if (budgetRateElement) {
         budgetRateElement.textContent = formatPercentage(data.budgetedRate);
+
         budgetRateElement.classList.toggle(
             "negative",
             data.budgetedRate !== null && data.budgetedRate < 0
@@ -992,68 +1133,101 @@ function updateSavingsRates() {
     }
 
     // =====================================
-    // DIFERENCIA MONETARIA
-    // AHORRO REAL - AHORRO PRESUPUESTADO
+    // TARJETA 1: INGRESOS
     // =====================================
 
-    if (differenceElement) {
-        if (data.savingsDifference !== null) {
-            const difference = data.savingsDifference;
+    const incomeRealElement = document.getElementById(
+        "savings-income-real"
+    );
 
-            differenceElement.textContent =
-                `${difference > 0 ? "+" : ""}${formatMoney(difference)}`;
-
-            setSavingsComparisonColor(
-                differenceElement,
-                difference
-            );
-
-        } else {
-            differenceElement.textContent = "No disponible";
-
-            setSavingsComparisonColor(
-                differenceElement,
-                null
-            );
-        }
+    if (incomeRealElement) {
+        incomeRealElement.textContent = formatMoney(data.actualIncome);
     }
 
+    updateMoneyComparison(
+        "income-budget-difference",
+        data.incomeDifference
+    );
+
+    updatePercentageComparison(
+        "income-budget-percentage-difference",
+        data.incomePercentageDifference
+    );
+
     // =====================================
-    // DIFERENCIA EN PUNTOS PORCENTUALES
-    // TASA REAL - TASA PRESUPUESTADA
+    // TARJETA 2: GASTOS
     // =====================================
 
-    if (percentageDifferenceElement) {
-        if (
-            data.actualRate !== null &&
-            data.budgetedRate !== null
-        ) {
-            const percentageDifference =
-                data.actualRate - data.budgetedRate;
+    const expensesRealElement = document.getElementById(
+        "savings-expenses-real"
+    );
 
-            percentageDifferenceElement.textContent =
-                `${percentageDifference > 0 ? "+" : ""}${percentageDifference.toFixed(1)} puntos porcentuales`;
-
-            setSavingsComparisonColor(
-                percentageDifferenceElement,
-                percentageDifference
-            );
-
-        } else {
-            percentageDifferenceElement.textContent = "No disponible";
-
-            setSavingsComparisonColor(
-                percentageDifferenceElement,
-                null
-            );
-        }
+    if (expensesRealElement) {
+        expensesRealElement.textContent = formatMoney(data.actualExpenses);
     }
 
+    updateMoneyComparison(
+        "expenses-budget-difference",
+        data.expensesDifference
+    );
+
+    updatePercentageComparison(
+        "expenses-budget-percentage-difference",
+        data.expensesPercentageDifference
+    );
+
+    // =====================================
+    // TARJETA 3: AHORRO
+    // =====================================
+
+    const savingsRealElement = document.getElementById(
+        "savings-real-comparison"
+    );
+
+    if (savingsRealElement) {
+        savingsRealElement.textContent = formatMoney(data.actualSavings);
+    }
+
+    updateMoneyComparison(
+        "savings-rate-difference",
+        data.savingsDifference
+    );
+
+    updatePercentageComparison(
+        "savings-budget-percentage-difference",
+        data.savingsPercentageDifference
+    );
+
+    // =====================================
+    // TARJETA 4: TASA DE AHORRO
+    // =====================================
+
+    const savingsRateRealElement = document.getElementById(
+        "savings-rate-real-comparison"
+    );
+
+    if (savingsRateRealElement) {
+        savingsRateRealElement.textContent = formatPercentage(data.actualRate);
+
+        savingsRateRealElement.classList.toggle(
+            "negative",
+            data.actualRate !== null && data.actualRate < 0
+        );
+    }
+
+    updatePointsComparison(
+        "savings-rate-percentage-difference",
+        data.savingsRateDifference
+    );
+
+    // ACTUALIZAR GRÁFICA
     updateSavingsRateChart();
 }
 
-// Genera la evolución de los últimos 12 meses con datos disponibles.
-// El mismo criterio de préstamos se aplica a todos los meses.
+// =====================================
+// GRÁFICA DE TASAS DE AHORRO
+// =====================================
+
 function updateSavingsRateChart() {
     const canvas = document.getElementById("savings-rate-chart");
 

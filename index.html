@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -27,6 +26,7 @@
 </head>
 
 <body>
+
     <!-- HEADER -->
     <header class="header">
         <div class="header-content">
@@ -190,7 +190,9 @@
 
             </section>
 
-            <!-- PÁGINA 1: PATRIMONIO -->
+            <!-- =====================================
+                 PÁGINA 1: PATRIMONIO
+            ====================================== -->
             <div
                 id="page-net-worth"
                 class="dashboard-page"
@@ -339,7 +341,9 @@
 
             </div>
 
-            <!-- PÁGINA 2: PRESUPUESTO VS GASTOS -->
+            <!-- =====================================
+                 PÁGINA 2: PRESUPUESTO VS GASTOS
+            ====================================== -->
             <div
                 id="page-budget"
                 class="dashboard-page"
@@ -474,7 +478,9 @@
 
             </div>
 
-            <!-- PÁGINA 3: PROVISIONES -->
+            <!-- =====================================
+                 PÁGINA 3: PROVISIONES
+            ====================================== -->
             <div
                 id="page-provisions"
                 class="dashboard-page"
@@ -600,7 +606,9 @@
 
             </div>
 
-            <!-- PÁGINA 4: TASAS DE AHORRO -->
+            <!-- =====================================
+                 PÁGINA 4: TASAS DE AHORRO
+            ====================================== -->
             <div
                 id="page-savings-rate"
                 class="dashboard-page"
@@ -631,7 +639,7 @@
                         <span>Incluir préstamos en el cálculo</span>
                     </label>
 
-                    <!-- INDICADORES PRINCIPALES -->
+                    <!-- INDICADORES REALES -->
                     <div class="summary-grid">
 
                         <div class="summary-card">
@@ -701,56 +709,137 @@
                         <div>
                             <h2>¿Estoy cumpliendo mi objetivo?</h2>
                             <p>
-                                Compara tu ahorro real contra el que habías planeado.
+                                Compara tus resultados reales con lo que planeaste para el mes.
                             </p>
                         </div>
                     </div>
 
                     <div class="summary-grid">
 
+                        <!-- TARJETA DE INGRESOS -->
                         <div class="summary-card">
+
                             <span class="card-label">
-                                Ingreso presupuestado
+                                Ingresos
+                            </span>
+
+                            <span class="item-subtitle">
+                                Presupuestado
                             </span>
 
                             <h3 id="savings-budget-income">
                                 $0.00
                             </h3>
+
+                            <span class="item-subtitle">
+                                Real
+                            </span>
+
+                            <strong
+                                id="savings-income-real"
+                                class="savings-comparison-value"
+                            >
+                                $0.00
+                            </strong>
+
+                            <span class="item-subtitle">
+                                Diferencia vs. presupuesto
+                            </span>
+
+                            <strong
+                                id="income-budget-difference"
+                                class="savings-comparison-value"
+                                aria-live="polite"
+                            >
+                                No disponible
+                            </strong>
+
+                            <span
+                                id="income-budget-percentage-difference"
+                                class="savings-comparison-percentage"
+                                aria-live="polite"
+                            >
+                                No disponible
+                            </span>
+
                         </div>
 
+                        <!-- TARJETA DE GASTOS -->
                         <div class="summary-card">
+
                             <span class="card-label">
-                                Gasto presupuestado
+                                Gastos
+                            </span>
+
+                            <span class="item-subtitle">
+                                Presupuestado
                             </span>
 
                             <h3 id="savings-budget-expenses">
                                 $0.00
                             </h3>
+
+                            <span class="item-subtitle">
+                                Real
+                            </span>
+
+                            <strong
+                                id="savings-expenses-real"
+                                class="savings-comparison-value"
+                            >
+                                $0.00
+                            </strong>
+
+                            <span class="item-subtitle">
+                                Diferencia vs. presupuesto
+                            </span>
+
+                            <strong
+                                id="expenses-budget-difference"
+                                class="savings-comparison-value"
+                                aria-live="polite"
+                            >
+                                No disponible
+                            </strong>
+
+                            <span
+                                id="expenses-budget-percentage-difference"
+                                class="savings-comparison-percentage"
+                                aria-live="polite"
+                            >
+                                No disponible
+                            </span>
+
                         </div>
 
-                        <div class="summary-card">
+                        <!-- TARJETA DE AHORRO -->
+                        <div class="summary-card highlight-card">
+
                             <span class="card-label">
-                                Ahorro presupuestado
+                                Ahorro
+                            </span>
+
+                            <span class="item-subtitle">
+                                Presupuestado
                             </span>
 
                             <h3 id="savings-budget-amount">
                                 $0.00
                             </h3>
-                        </div>
-
-                        <!-- TARJETA DE COMPARACIÓN ACTUALIZADA -->
-                        <div class="summary-card highlight-card">
-
-                            <span class="card-label">
-                                Tasa de ahorro presupuestada
-                            </span>
-
-                            <h3 id="savings-budget-rate">
-                                No disponible
-                            </h3>
 
                             <span class="item-subtitle">
-                                Diferencia monetaria vs. presupuesto
+                                Real
+                            </span>
+
+                            <strong
+                                id="savings-real-comparison"
+                                class="savings-comparison-value"
+                            >
+                                $0.00
+                            </strong>
+
+                            <span class="item-subtitle">
+                                Diferencia vs. presupuesto
                             </span>
 
                             <strong
@@ -761,8 +850,44 @@
                                 No disponible
                             </strong>
 
+                            <span
+                                id="savings-budget-percentage-difference"
+                                class="savings-comparison-percentage"
+                                aria-live="polite"
+                            >
+                                No disponible
+                            </span>
+
+                        </div>
+
+                        <!-- TARJETA DE TASA DE AHORRO -->
+                        <div class="summary-card">
+
+                            <span class="card-label">
+                                Tasa de ahorro
+                            </span>
+
                             <span class="item-subtitle">
-                                Diferencia en tasa de ahorro
+                                Presupuestada
+                            </span>
+
+                            <h3 id="savings-budget-rate">
+                                No disponible
+                            </h3>
+
+                            <span class="item-subtitle">
+                                Real
+                            </span>
+
+                            <strong
+                                id="savings-rate-real-comparison"
+                                class="savings-comparison-value"
+                            >
+                                No disponible
+                            </strong>
+
+                            <span class="item-subtitle">
+                                Diferencia entre tasas
                             </span>
 
                             <strong
@@ -836,7 +961,7 @@
                             error
                         );
                     });
-        });
+            });
         }
     </script>
 
