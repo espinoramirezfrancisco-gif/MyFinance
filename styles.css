@@ -569,8 +569,6 @@ input {
    INGRESOS, GASTOS Y AHORRO
 ===================================== */
 
-/* Etiquetas de comparación */
-
 .comparison-label {
     display: block;
     margin-top: 12px;
@@ -580,7 +578,7 @@ input {
     font-weight: 600;
 }
 
-/* Variación monetaria */
+/* Variación monetaria: mismo tamaño que tasa de ahorro */
 
 .comparison-amount {
     display: block;
@@ -592,13 +590,13 @@ input {
     transition: color 0.2s ease;
 }
 
-/* Variación porcentual */
+/* Variación porcentual: mismo tamaño que tasa de ahorro */
 
 .comparison-percentage {
     display: block;
-    margin-top: 4px;
-    font-size: 0.85rem;
-    font-weight: 600;
+    margin-top: 5px;
+    font-size: 0.9rem;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
     line-height: 1.5;
@@ -674,6 +672,13 @@ input {
 
 #savings-rate-difference.neutral,
 #savings-rate-percentage-difference.neutral {
+    color: #ffffff !important;
+}
+
+/* Diferencia monetaria de la tarjeta destacada de ahorro:
+   blanco para contrastar con el fondo azul */
+
+#savings-rate-difference {
     color: #ffffff !important;
 }
 
@@ -1481,7 +1486,7 @@ input {
     }
 
     .comparison-percentage {
-        font-size: 0.8rem;
+        font-size: 0.85rem;
     }
 
     #savings-rate-difference {
