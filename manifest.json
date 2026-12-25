@@ -1,0 +1,27 @@
+
+{
+  "id": "/",
+  "name": "MyFinance",
+  "short_name": "MyFinance",
+  "description": "Tu control financiero personal",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6fa",
+  "theme_color": "#243b64",
+  "icons": [
+    {
+      "src": "/myfinance-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/myfinance-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
