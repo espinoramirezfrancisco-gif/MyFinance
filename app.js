@@ -1,4 +1,3 @@
-
 /* =====================================
    MYFINANCE - MOTOR DEL DASHBOARD
 ===================================== */
@@ -808,9 +807,14 @@ function calculateSavingsData(month, includeLoans = shouldIncludeSavingsLoans())
     );
 
     // INGRESOS PRESUPUESTADOS
-    const budgetedIncome = monthBudgets
-        .filter(item => item.type === "Ingreso")
-        .reduce((sum, item) => sum + item.budget, 0);
+    const budgetedIncomeItems = monthBudgets.filter(
+        item => item.type === "Ingreso"
+    );
+
+    const budgetedIncome = budgetedIncomeItems.reduce(
+        (sum, item) => sum + item.budget,
+        0
+    );
 
     // GASTOS PRESUPUESTADOS
     const budgetedExpenseItems = monthBudgets.filter(
@@ -825,9 +829,14 @@ function calculateSavingsData(month, includeLoans = shouldIncludeSavingsLoans())
     );
 
     // INGRESOS REALES
-    const actualIncome = monthMovements
-        .filter(item => item.type === "Ingreso")
-        .reduce((sum, item) => sum + item.amount, 0);
+    const actualIncomeItems = monthMovements.filter(
+        item => item.type === "Ingreso"
+    );
+
+    const actualIncome = actualIncomeItems.reduce(
+        (sum, item) => sum + item.amount,
+        0
+    );
 
     // GASTOS REALES
     const actualExpenseItems = monthMovements.filter(
@@ -854,10 +863,13 @@ function calculateSavingsData(month, includeLoans = shouldIncludeSavingsLoans())
         ? (actualSavings / actualIncome) * 100
         : null;
 
+    // DISPONIBILIDAD DE DATOS PARA LA COMPARACIÓN
+    const hasBudgetedIncome = budgetedIncomeItems.length > 0;
+    const hasActualIncome = actualIncomeItems.length > 0;
+
     // DIFERENCIA MONETARIA ENTRE AHORRO REAL Y PRESUPUESTADO
-    // Solo se compara cuando existen ingresos reales y presupuestados.
     const savingsDifference =
-        actualIncome > 0 && budgetedIncome > 0
+        hasActualIncome && hasBudgetedIncome
             ? actualSavings - budgetedSavings
             : null;
 
@@ -895,13 +907,14 @@ function updateSavingsRates() {
     const budgetAmountElement = document.getElementById("savings-budget-amount");
     const budgetRateElement = document.getElementById("savings-budget-rate");
 
-    // DIFERENCIA ENTRE TASAS
+    // DIFERENCIA MONETARIA: ELEMENTO DE LA TARJETA PRINCIPAL
     const differenceElement = document.getElementById("savings-rate-difference");
 
-    // DIFERENCIA MONETARIA
+    // ELEMENTOS OPCIONALES DE VERSIONES ANTERIORES
     const savingsDifferenceElement = document.getElementById("savings-difference");
     const savingsDifferenceLabelElement = document.getElementById("savings-difference-label");
 
+    // INGRESOS Y GASTOS REALES
     if (realIncomeElement) {
         realIncomeElement.textContent = formatMoney(data.actualIncome);
     }
@@ -926,6 +939,7 @@ function updateSavingsRates() {
         );
     }
 
+    // INGRESOS Y GASTOS PRESUPUESTADOS
     if (budgetIncomeElement) {
         budgetIncomeElement.textContent = formatMoney(data.budgetedIncome);
     }
@@ -942,6 +956,7 @@ function updateSavingsRates() {
         );
     }
 
+    // TASA DE AHORRO PRESUPUESTADA
     if (budgetRateElement) {
         budgetRateElement.textContent = formatPercentage(data.budgetedRate);
         budgetRateElement.classList.toggle(
@@ -950,30 +965,29 @@ function updateSavingsRates() {
         );
     }
 
-    // DIFERENCIA ENTRE TASAS DE AHORRO
+    // DIFERENCIA MONETARIA DE AHORRO
+    // Se muestra en la tarjeta savings-rate-difference del HTML actualizado.
     if (differenceElement) {
-        if (
-            data.actualRate !== null &&
-            data.budgetedRate !== null
-        ) {
-            const difference = data.actualRate - data.budgetedRate;
-            const sign = difference > 0 ? "+" : "";
+        differenceElement.classList.remove("positive", "negative");
+
+        if (data.savingsDifference !== null) {
+            const difference = data.savingsDifference;
 
             differenceElement.textContent =
-                `${sign}${difference.toFixed(1)} puntos porcentuales`;
+                `${difference > 0 ? "+" : ""}${formatMoney(difference)}`;
 
-            differenceElement.classList.toggle("negative", difference < 0);
-            differenceElement.classList.toggle("positive", difference > 0);
+            if (difference > 0) {
+                differenceElement.classList.add("positive");
+            } else if (difference < 0) {
+                differenceElement.classList.add("negative");
+            }
 
         } else {
-            differenceElement.textContent =
-                "Sin comparación disponible";
-
-            differenceElement.classList.remove("negative", "positive");
+            differenceElement.textContent = "No disponible";
         }
     }
 
-    // DIFERENCIA MONETARIA DE AHORRO
+    // COMPATIBILIDAD CON ELEMENTOS OPCIONALES DE VERSIONES ANTERIORES
     if (savingsDifferenceElement && savingsDifferenceLabelElement) {
         savingsDifferenceElement.classList.remove(
             "savings-difference-positive",
