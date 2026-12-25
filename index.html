@@ -127,6 +127,25 @@
                     <span class="nav-text">Provisiones</span>
                 </button>
 
+                <!-- PLANIFICACIÓN FINANCIERA -->
+                <div class="sidebar-group">
+
+                    <div class="sidebar-group-heading">
+                        <span class="nav-icon">⌁</span>
+                        <span class="nav-text">Planificación financiera</span>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="nav-link nav-sublink"
+                        data-page="page-savings-rate"
+                    >
+                        <span class="nav-icon">%</span>
+                        <span class="nav-text">Tasas de ahorro</span>
+                    </button>
+
+                </div>
+
             </nav>
 
             <div class="sidebar-footer">
@@ -573,6 +592,178 @@
 
                             </div>
 
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+            <!-- PÁGINA 4: TASAS DE AHORRO -->
+            <div
+                id="page-savings-rate"
+                class="dashboard-page"
+                hidden
+            >
+
+                <section class="section">
+
+                    <div class="section-heading">
+                        <div>
+                            <h2>Mis tasas de ahorro</h2>
+                            <p>
+                                Mide cuánto de tus ingresos estás conservando y compara tu resultado con lo que planeaste.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- INDICADORES PRINCIPALES -->
+                    <div class="summary-grid">
+
+                        <div class="summary-card">
+                            <span class="card-label">
+                                Ingresos reales
+                            </span>
+
+                            <h3 id="savings-real-income">
+                                $0.00
+                            </h3>
+
+                            <span class="item-subtitle">
+                                Dinero recibido durante el mes
+                            </span>
+                        </div>
+
+                        <div class="summary-card">
+                            <span class="card-label">
+                                Gastos reales
+                            </span>
+
+                            <h3 id="savings-real-expenses">
+                                $0.00
+                            </h3>
+
+                            <span class="item-subtitle">
+                                Dinero gastado durante el mes
+                            </span>
+                        </div>
+
+                        <div class="summary-card highlight-card">
+                            <span class="card-label">
+                                Ahorro real
+                            </span>
+
+                            <h3 id="savings-real-amount">
+                                $0.00
+                            </h3>
+
+                            <span class="item-subtitle">
+                                Ingresos menos gastos
+                            </span>
+                        </div>
+
+                        <div class="summary-card">
+                            <span class="card-label">
+                                Tasa de ahorro real
+                            </span>
+
+                            <h3 id="savings-real-rate">
+                                No disponible
+                            </h3>
+
+                            <span class="item-subtitle">
+                                Porcentaje de ingresos ahorrado
+                            </span>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- COMPARACIÓN REAL VS PRESUPUESTADO -->
+                <section class="section">
+
+                    <div class="section-heading">
+                        <div>
+                            <h2>¿Estoy cumpliendo mi objetivo?</h2>
+                            <p>
+                                Compara tu ahorro real contra el que habías planeado.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="summary-grid">
+
+                        <div class="summary-card">
+                            <span class="card-label">
+                                Ingreso presupuestado
+                            </span>
+
+                            <h3 id="savings-budget-income">
+                                $0.00
+                            </h3>
+                        </div>
+
+                        <div class="summary-card">
+                            <span class="card-label">
+                                Gasto presupuestado
+                            </span>
+
+                            <h3 id="savings-budget-expenses">
+                                $0.00
+                            </h3>
+                        </div>
+
+                        <div class="summary-card">
+                            <span class="card-label">
+                                Ahorro presupuestado
+                            </span>
+
+                            <h3 id="savings-budget-amount">
+                                $0.00
+                            </h3>
+                        </div>
+
+                        <div class="summary-card highlight-card">
+                            <span class="card-label">
+                                Tasa de ahorro presupuestada
+                            </span>
+
+                            <h3 id="savings-budget-rate">
+                                No disponible
+                            </h3>
+
+                            <span
+                                class="item-subtitle"
+                                id="savings-rate-difference"
+                            >
+                                Sin comparación disponible
+                            </span>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- EVOLUCIÓN HISTÓRICA -->
+                <section class="section">
+
+                    <div class="section-heading">
+                        <div>
+                            <h2>Evolución de mi tasa de ahorro</h2>
+                            <p>
+                                Compara tu desempeño mensual con tu presupuesto.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="content-card">
+
+                        <div class="chart-scroll-container">
+                            <div class="chart-container">
+                                <canvas id="savings-rate-chart"></canvas>
+                            </div>
                         </div>
 
                     </div>
