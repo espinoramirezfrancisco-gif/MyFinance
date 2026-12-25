@@ -1,3 +1,4 @@
+
 ```html
 <!DOCTYPE html>
 <html lang="es">
@@ -27,7 +28,6 @@
 </head>
 
 <body>
-
     <!-- HEADER -->
     <header class="header">
         <div class="header-content">
@@ -55,11 +55,9 @@
                     <h1>MyFinance</h1>
                     <span>Tu control financiero personal</span>
                 </div>
-
             </div>
 
             <div class="header-actions">
-
                 <span id="current-date"></span>
 
                 <label for="excel-file" class="import-button">
@@ -72,7 +70,6 @@
                     accept=".xlsx,.xls"
                     hidden
                 >
-
             </div>
 
         </div>
@@ -98,7 +95,7 @@
         >
 
             <div class="sidebar-heading">
-                <span>MENÚ PRINCIPAL</span>
+                <span class="sidebar-label">MENÚ PRINCIPAL</span>
             </div>
 
             <nav class="sidebar-nav">
@@ -132,15 +129,16 @@
                 </button>
 
                 <!-- PLANIFICACIÓN FINANCIERA -->
-                <div class="sidebar-label">
-                    Planificación financiera
-                </div>
+                <div class="sidebar-group">
 
-                <div class="sidebar-subnav">
+                    <div class="sidebar-group-heading">
+                        <span class="nav-icon">⌁</span>
+                        <span class="nav-text">Planificación financiera</span>
+                    </div>
 
                     <button
                         type="button"
-                        class="nav-link subnav-link"
+                        class="nav-link nav-sublink"
                         data-page="page-savings-rate"
                     >
                         <span class="nav-icon">%</span>
@@ -152,7 +150,7 @@
             </nav>
 
             <div class="sidebar-footer">
-                <span>MYFINANCE</span>
+                <span class="sidebar-footer-brand">MYFINANCE</span>
                 <span>Control financiero personal</span>
             </div>
 
@@ -179,7 +177,6 @@
                     </div>
 
                     <div class="month-selector">
-
                         <label for="selected-month">
                             Mes seleccionado
                         </label>
@@ -188,17 +185,13 @@
                             type="month"
                             id="selected-month"
                         >
-
                     </div>
 
                 </div>
 
             </section>
 
-            <!-- =====================================
-                 PÁGINA 1: PATRIMONIO
-            ====================================== -->
-
+            <!-- PÁGINA 1: PATRIMONIO -->
             <div
                 id="page-net-worth"
                 class="dashboard-page"
@@ -347,10 +340,7 @@
 
             </div>
 
-            <!-- =====================================
-                 PÁGINA 2: PRESUPUESTO VS. GASTOS
-            ====================================== -->
-
+            <!-- PÁGINA 2: PRESUPUESTO VS GASTOS -->
             <div
                 id="page-budget"
                 class="dashboard-page"
@@ -371,24 +361,17 @@
                     <div class="summary-grid">
 
                         <div class="summary-card">
-                            <span class="card-label">
-                                Presupuesto total
-                            </span>
+                            <span class="card-label">Presupuesto total</span>
                             <h3 id="total-budget">$0.00</h3>
                         </div>
 
                         <div class="summary-card">
-                            <span class="card-label">
-                                Gasto acumulado
-                            </span>
+                            <span class="card-label">Gasto acumulado</span>
                             <h3 id="total-spent">$0.00</h3>
                         </div>
 
                         <div class="summary-card highlight-card">
-                            <span class="card-label">
-                                Disponible para gastar
-                            </span>
-
+                            <span class="card-label">Disponible para gastar</span>
                             <h3 id="total-available">$0.00</h3>
 
                             <label
@@ -399,16 +382,13 @@
                                     type="checkbox"
                                     id="loan-toggle"
                                 >
-
                                 <span>Considerar préstamos</span>
                             </label>
 
                         </div>
 
                         <div class="summary-card">
-                            <span class="card-label">
-                                Presupuesto utilizado
-                            </span>
+                            <span class="card-label">Presupuesto utilizado</span>
                             <h3 id="budget-usage">0%</h3>
                         </div>
 
@@ -462,15 +442,12 @@
                                     Gasto total de la categoría
                                 </span>
 
-                                <h3 id="category-detail-total">
-                                    $0.00
-                                </h3>
+                                <h3 id="category-detail-total">$0.00</h3>
                             </div>
 
                             <div class="movement-table-container">
 
                                 <table class="movement-table">
-
                                     <thead>
                                         <tr>
                                             <th>Fecha</th>
@@ -486,7 +463,6 @@
                                             </td>
                                         </tr>
                                     </tbody>
-
                                 </table>
 
                             </div>
@@ -499,10 +475,7 @@
 
             </div>
 
-            <!-- =====================================
-                 PÁGINA 3: PROVISIONES
-            ====================================== -->
-
+            <!-- PÁGINA 3: PROVISIONES -->
             <div
                 id="page-provisions"
                 class="dashboard-page"
@@ -523,16 +496,12 @@
                     <div class="summary-grid">
 
                         <div class="summary-card highlight-card">
-                            <span class="card-label">
-                                Total reservado
-                            </span>
+                            <span class="card-label">Total reservado</span>
                             <h3 id="total-reserved">$0.00</h3>
                         </div>
 
                         <div class="summary-card">
-                            <span class="card-label">
-                                Número de provisiones
-                            </span>
+                            <span class="card-label">Número de provisiones</span>
                             <h3 id="provision-count">0</h3>
                         </div>
 
@@ -569,30 +538,18 @@
                             <div class="summary-grid">
 
                                 <div class="summary-card">
-                                    <span class="card-label">
-                                        Saldo disponible
-                                    </span>
-                                    <h3 id="provision-detail-balance">
-                                        $0.00
-                                    </h3>
+                                    <span class="card-label">Saldo disponible</span>
+                                    <h3 id="provision-detail-balance">$0.00</h3>
                                 </div>
 
                                 <div class="summary-card">
-                                    <span class="card-label">
-                                        Aportaciones del mes
-                                    </span>
-                                    <h3 id="provision-detail-contributions">
-                                        $0.00
-                                    </h3>
+                                    <span class="card-label">Aportaciones del mes</span>
+                                    <h3 id="provision-detail-contributions">$0.00</h3>
                                 </div>
 
                                 <div class="summary-card">
-                                    <span class="card-label">
-                                        Compras del mes
-                                    </span>
-                                    <h3 id="provision-detail-purchases">
-                                        $0.00
-                                    </h3>
+                                    <span class="card-label">Compras del mes</span>
+                                    <h3 id="provision-detail-purchases">$0.00</h3>
                                 </div>
 
                             </div>
@@ -615,7 +572,6 @@
                                 <div class="movement-table-container">
 
                                     <table class="movement-table">
-
                                         <thead>
                                             <tr>
                                                 <th>Fecha</th>
@@ -631,7 +587,6 @@
                                                 </td>
                                             </tr>
                                         </tbody>
-
                                     </table>
 
                                 </div>
@@ -646,17 +601,13 @@
 
             </div>
 
-            <!-- =====================================
-                 PÁGINA 4: TASAS DE AHORRO
-            ====================================== -->
-
+            <!-- PÁGINA 4: TASAS DE AHORRO -->
             <div
                 id="page-savings-rate"
                 class="dashboard-page"
                 hidden
             >
 
-                <!-- RESUMEN DEL AHORRO REAL -->
                 <section class="section">
 
                     <div class="section-heading">
@@ -681,6 +632,7 @@
                         <span>Incluir préstamos en el cálculo</span>
                     </label>
 
+                    <!-- INDICADORES PRINCIPALES -->
                     <div class="summary-grid">
 
                         <div class="summary-card">
@@ -743,7 +695,7 @@
 
                 </section>
 
-                <!-- COMPARACIÓN REAL VS. PRESUPUESTADO -->
+                <!-- COMPARACIÓN REAL VS PRESUPUESTADO -->
                 <section class="section">
 
                     <div class="section-heading">
@@ -787,6 +739,7 @@
                             </h3>
                         </div>
 
+                        <!-- TARJETA ACTUALIZADA -->
                         <div class="summary-card highlight-card">
                             <span class="card-label">
                                 Tasa de ahorro presupuestada
@@ -797,27 +750,18 @@
                             </h3>
 
                             <span class="item-subtitle">
-                                Diferencia de ahorro contra presupuesto
+                                Diferencia de ahorro vs. presupuesto
                             </span>
 
-                            <h3
-                                id="savings-rate-difference"
+                            <span
                                 class="item-subtitle"
+                                id="savings-rate-difference"
                                 aria-live="polite"
                             >
                                 Sin comparación disponible
-                            </h3>
-
+                            </span>
                         </div>
 
-                    </div>
-
-                    <div class="savings-explanation">
-                        <strong>¿Cómo interpretar la diferencia?</strong>
-                        Un resultado positivo significa que ahorraste más de lo presupuestado.
-                        Un resultado negativo significa que ahorraste menos.
-                        Si el resultado es cero, cumpliste exactamente tu presupuesto.
-                        La comparación se expresa en pesos, no en puntos porcentuales.
                     </div>
 
                 </section>
@@ -850,13 +794,11 @@
 
             <!-- FOOTER -->
             <footer class="footer">
-
                 <span id="import-status">
                     Importa tu archivo Excel para comenzar.
                 </span>
 
                 <span>MyFinance</span>
-
             </footer>
 
         </main>
