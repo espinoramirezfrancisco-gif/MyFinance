@@ -854,6 +854,13 @@ function calculateSavingsData(month, includeLoans = shouldIncludeSavingsLoans())
         ? (actualSavings / actualIncome) * 100
         : null;
 
+    // DIFERENCIA MONETARIA ENTRE AHORRO REAL Y PRESUPUESTADO
+    // Solo se compara cuando existen ingresos reales y presupuestados.
+    const savingsDifference =
+        actualIncome > 0 && budgetedIncome > 0
+            ? actualSavings - budgetedSavings
+            : null;
+
     return {
         month,
         budgetedIncome,
@@ -863,7 +870,8 @@ function calculateSavingsData(month, includeLoans = shouldIncludeSavingsLoans())
         actualIncome,
         actualExpenses,
         actualSavings,
-        actualRate
+        actualRate,
+        savingsDifference
     };
 }
 
@@ -889,6 +897,10 @@ function updateSavingsRates() {
 
     // DIFERENCIA ENTRE TASAS
     const differenceElement = document.getElementById("savings-rate-difference");
+
+    // DIFERENCIA MONETARIA
+    const savingsDifferenceElement = document.getElementById("savings-difference");
+    const savingsDifferenceLabelElement = document.getElementById("savings-difference-label");
 
     if (realIncomeElement) {
         realIncomeElement.textContent = formatMoney(data.actualIncome);
@@ -938,6 +950,7 @@ function updateSavingsRates() {
         );
     }
 
+    // DIFERENCIA ENTRE TASAS DE AHORRO
     if (differenceElement) {
         if (
             data.actualRate !== null &&
@@ -957,6 +970,57 @@ function updateSavingsRates() {
                 "Sin comparación disponible";
 
             differenceElement.classList.remove("negative", "positive");
+        }
+    }
+
+    // DIFERENCIA MONETARIA DE AHORRO
+    if (savingsDifferenceElement && savingsDifferenceLabelElement) {
+        savingsDifferenceElement.classList.remove(
+            "savings-difference-positive",
+            "savings-difference-negative",
+            "savings-difference-neutral"
+        );
+
+        if (data.savingsDifference !== null) {
+            const difference = data.savingsDifference;
+
+            savingsDifferenceElement.textContent =
+                `${difference > 0 ? "+" : ""}${formatMoney(difference)}`;
+
+            if (difference > 0) {
+                savingsDifferenceElement.classList.add(
+                    "savings-difference-positive"
+                );
+
+                savingsDifferenceLabelElement.textContent =
+                    "Estás ahorrando más de lo presupuestado";
+
+            } else if (difference < 0) {
+                savingsDifferenceElement.classList.add(
+                    "savings-difference-negative"
+                );
+
+                savingsDifferenceLabelElement.textContent =
+                    "Estás ahorrando menos de lo presupuestado";
+
+            } else {
+                savingsDifferenceElement.classList.add(
+                    "savings-difference-neutral"
+                );
+
+                savingsDifferenceLabelElement.textContent =
+                    "Cumpliste exactamente tu presupuesto";
+            }
+
+        } else {
+            savingsDifferenceElement.textContent = "No disponible";
+
+            savingsDifferenceElement.classList.add(
+                "savings-difference-neutral"
+            );
+
+            savingsDifferenceLabelElement.textContent =
+                "Se necesitan ingresos reales y presupuestados para comparar";
         }
     }
 

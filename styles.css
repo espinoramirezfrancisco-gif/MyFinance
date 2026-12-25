@@ -1,4 +1,4 @@
-
+```css
 /* =====================================
    MYFINANCE - ESTILOS GENERALES
 ===================================== */
@@ -541,6 +541,21 @@ input {
 
 .savings-card.highlight-card .item-subtitle {
     color: rgba(255, 255, 255, 0.75);
+}
+
+/* Diferencia monetaria de ahorro */
+
+#savings-rate-difference {
+    font-variant-numeric: tabular-nums;
+    transition: color 0.2s ease;
+}
+
+#savings-rate-difference.positive {
+    color: var(--green) !important;
+}
+
+#savings-rate-difference.negative {
+    color: var(--red) !important;
 }
 
 .savings-explanation {
@@ -1502,3 +1517,4 @@ input {
         padding: 15px;
     }
 }
+```
