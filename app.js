@@ -1181,23 +1181,29 @@ function drawNetWorthChart(history) {
             }]
         },
 
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
+       options: {
+    responsive: true,
+    maintainAspectRatio: false,
 
-            plugins: {
-                legend: {
-                    display: false
-                },
+    interaction: {
+        mode: "index",
+        intersect: false
+    },
 
-                tooltip: {
-                    callbacks: {
-                        label: function(context) {
-                            return formatMoney(context.raw);
-                        }
-                    }
+    plugins: {
+        legend: {
+            display: false
+        },
+
+        tooltip: {
+            callbacks: {
+                label: function(context) {
+                    return formatMoney(context.raw);
                 }
-            },
+            }
+        }
+    },
+
 
             scales: {
                 y: {
