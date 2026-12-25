@@ -1657,3 +1657,118 @@ input {
         padding: 15px;
     }
 }
+/* =========================================
+   COMPARACIÓN: REAL VS. PRESUPUESTADO
+========================================= */
+
+/* Valores monetarios y porcentajes */
+.savings-comparison-value,
+.savings-comparison-percentage {
+    display: block;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    transition: color 0.2s ease;
+}
+
+/* Diferencias monetarias */
+.savings-comparison-value {
+    margin-top: 2px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+/* Diferencias porcentuales */
+.savings-comparison-percentage {
+    margin-top: 5px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+/* Resultados favorables */
+.savings-comparison-value.positive,
+.savings-comparison-percentage.positive {
+    color: var(--green) !important;
+}
+
+/* Resultados desfavorables */
+.savings-comparison-value.negative,
+.savings-comparison-percentage.negative {
+    color: var(--red) !important;
+}
+
+/* Resultados neutrales o no disponibles */
+.savings-comparison-value.neutral,
+.savings-comparison-percentage.neutral {
+    color: var(--muted) !important;
+}
+
+/* =========================================
+   TARJETA AZUL DE AHORRO
+========================================= */
+
+/* Textos secundarios de la tarjeta */
+.highlight-card .savings-comparison-value,
+.highlight-card .savings-comparison-percentage {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+/* Diferencia monetaria: siempre blanca */
+.highlight-card #savings-rate-difference {
+    color: #ffffff !important;
+}
+
+/* Porcentaje: conserva los colores de desempeño */
+.highlight-card #savings-budget-percentage-difference.positive {
+    color: #22c55e !important;
+}
+
+.highlight-card #savings-budget-percentage-difference.negative {
+    color: #ef4444 !important;
+}
+
+.highlight-card #savings-budget-percentage-difference.neutral {
+    color: rgba(255, 255, 255, 0.85) !important;
+}
+
+/* =========================================
+   DIFERENCIA ENTRE TASAS DE AHORRO
+========================================= */
+
+#savings-rate-percentage-difference {
+    display: block;
+    margin-top: 5px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+#savings-rate-percentage-difference.positive {
+    color: var(--green) !important;
+}
+
+#savings-rate-percentage-difference.negative {
+    color: var(--red) !important;
+}
+
+#savings-rate-percentage-difference.neutral {
+    color: var(--muted) !important;
+}
+
+/* =========================================
+   AJUSTES PARA CELULARES
+========================================= */
+
+@media (max-width: 768px) {
+    .savings-comparison-value {
+        font-size: 1.05rem;
+    }
+
+    .savings-comparison-percentage,
+    #savings-rate-percentage-difference {
+        font-size: 0.85rem;
+    }
+}
