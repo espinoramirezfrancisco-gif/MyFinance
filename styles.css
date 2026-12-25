@@ -1767,15 +1767,18 @@ input {
         font-size: 0.85rem;
     }
 }
-/* Variación monetaria de la tarjeta de ahorro */
-#savings-rate-difference.positive {
-    color: var(--green) !important;
+/* Mismo color para variación monetaria y porcentual de ahorro */
+#savings-rate-difference.positive,
+#savings-budget-percentage-difference.positive {
+    color: #22c55e !important;
 }
 
-#savings-rate-difference.negative {
-    color: var(--red) !important;
+#savings-rate-difference.negative,
+#savings-budget-percentage-difference.negative {
+    color: #ef4444 !important;
 }
 
-#savings-rate-difference.neutral {
-    color: var(--muted) !important;
+#savings-rate-difference.neutral,
+#savings-budget-percentage-difference.neutral {
+    color: rgba(255, 255, 255, 0.85) !important;
 }
