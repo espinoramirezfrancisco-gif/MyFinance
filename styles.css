@@ -126,25 +126,39 @@ input {
     background: #182b4d;
 }
 
-/* BOTÓN DE MENÚ MÓVIL */
+/* =====================================
+   BOTÓN DE MENÚ MÓVIL
+===================================== */
 
 .menu-toggle {
     display: none;
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
     align-items: center;
     justify-content: center;
-    border: 1px solid var(--border);
+    padding: 0;
+    border: 1px solid var(--primary);
     border-radius: 10px;
-    background: white;
-    color: var(--primary);
-    font-size: 22px;
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 25px;
+    line-height: 1;
     cursor: pointer;
     flex-shrink: 0;
+    transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .menu-toggle:hover {
-    background: var(--primary-light);
+    background: #172943;
+}
+
+.menu-toggle:active {
+    transform: scale(0.95);
+}
+
+.menu-toggle:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
 }
 
 /* =====================================
@@ -165,7 +179,7 @@ input {
     top: 0;
     align-self: start;
     width: var(--sidebar-width);
-    height: calc(100vh - 0px);
+    height: 100vh;
     min-height: 500px;
     padding: 28px 16px;
     background: var(--sidebar-background);
@@ -1009,15 +1023,21 @@ input {
 
 @media (max-width: 768px) {
 
-    /* La estructura deja de tener dos columnas */
     .app-layout {
         display: block;
         min-height: auto;
     }
 
-    /* Botón hamburguesa */
+    /* Botón hamburguesa azul con barras blancas */
     .menu-toggle {
         display: inline-flex;
+        background: var(--primary);
+        color: #ffffff;
+        border-color: var(--primary);
+    }
+
+    .menu-toggle:hover {
+        background: #172943;
     }
 
     .header-content {
