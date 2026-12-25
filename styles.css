@@ -568,7 +568,49 @@ input {
 }
 
 /* =====================================
-   SELECTORES
+   INTERRUPTOR DE PRÉSTAMOS
+   TASAS DE AHORRO
+===================================== */
+
+.savings-loan-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 0 20px auto;
+    padding: 11px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease;
+}
+
+.savings-loan-toggle:hover {
+    border-color: #b8c5d8;
+    background: #fafbfd;
+}
+
+.savings-loan-toggle input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--primary);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.savings-loan-toggle span {
+    line-height: 1.4;
+}
+
+/* =====================================
+   SELECTORES GENERALES
 ===================================== */
 
 .toggle-option {
@@ -1311,6 +1353,15 @@ input {
 
     .net-worth-header h2 {
         font-size: 25px;
+    }
+
+    /* Interruptor de préstamos en celular */
+
+    .savings-loan-toggle {
+        width: 100%;
+        margin: 0 0 17px;
+        justify-content: flex-start;
+        padding: 12px 14px;
     }
 
     /* Gráficas desplazables en celular */
