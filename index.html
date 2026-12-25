@@ -1,5 +1,4 @@
 
-```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -371,33 +370,21 @@
                         </div>
 
                         <div class="summary-card highlight-card">
-    <span class="card-label">
-        Tasa de ahorro presupuestada
-    </span>
+                            <span class="card-label">Disponible para gastar</span>
+                            <h3 id="total-available">$0.00</h3>
 
-    <h3 id="savings-budget-rate">
-        No disponible
-    </h3>
+                            <label
+                                class="toggle-option"
+                                for="loan-toggle"
+                            >
+                                <input
+                                    type="checkbox"
+                                    id="loan-toggle"
+                                >
+                                <span>Considerar préstamos</span>
+                            </label>
 
-    <span class="item-subtitle">
-        Diferencia de ahorro vs. presupuesto
-    </span>
-
-    <strong
-        id="savings-rate-difference"
-        class="savings-comparison-value"
-        aria-live="polite"
-    >
-        No disponible
-    </strong>
-
-    <span
-        id="savings-rate-percentage-difference"
-        class="savings-comparison-percentage"
-    >
-        No disponible
-    </span>
-</div>
+                        </div>
 
                         <div class="summary-card">
                             <span class="card-label">Presupuesto utilizado</span>
@@ -751,28 +738,42 @@
                             </h3>
                         </div>
 
-                        <!-- TARJETA ACTUALIZADA -->
+                        <!-- TARJETA DE COMPARACIÓN ACTUALIZADA -->
                         <div class="summary-card highlight-card">
-    <span class="card-label">
-        Tasa de ahorro presupuestada
-    </span>
 
-    <h3 id="savings-budget-rate">
-        No disponible
-    </h3>
+                            <span class="card-label">
+                                Tasa de ahorro presupuestada
+                            </span>
 
-    <span class="item-subtitle">
-        Diferencia de ahorro vs. presupuesto
-    </span>
+                            <h3 id="savings-budget-rate">
+                                No disponible
+                            </h3>
 
-    <span
-        class="item-subtitle"
-        id="savings-rate-difference"
-        aria-live="polite"
-    >
-        Sin comparación disponible
-    </span>
-</div>
+                            <span class="item-subtitle">
+                                Diferencia monetaria vs. presupuesto
+                            </span>
+
+                            <strong
+                                id="savings-rate-difference"
+                                class="savings-comparison-value"
+                                aria-live="polite"
+                            >
+                                No disponible
+                            </strong>
+
+                            <span class="item-subtitle">
+                                Diferencia en tasa de ahorro
+                            </span>
+
+                            <strong
+                                id="savings-rate-percentage-difference"
+                                class="savings-comparison-percentage"
+                                aria-live="polite"
+                            >
+                                No disponible
+                            </strong>
+
+                        </div>
 
                     </div>
 
@@ -835,10 +836,9 @@
                             error
                         );
                     });
-            });
+        });
         }
     </script>
 
 </body>
 </html>
-```

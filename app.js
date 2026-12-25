@@ -1,3 +1,4 @@
+
 /* =====================================
    MYFINANCE - MOTOR DEL DASHBOARD
 ===================================== */
@@ -887,6 +888,30 @@ function calculateSavingsData(month, includeLoans = shouldIncludeSavingsLoans())
     };
 }
 
+// Asigna color según el resultado de una comparación.
+function setSavingsComparisonColor(element, value) {
+    if (!element) return;
+
+    element.classList.remove(
+        "positive",
+        "negative",
+        "neutral"
+    );
+
+    if (value === null || value === undefined || !Number.isFinite(value)) {
+        element.classList.add("neutral");
+        return;
+    }
+
+    if (value > 0) {
+        element.classList.add("positive");
+    } else if (value < 0) {
+        element.classList.add("negative");
+    } else {
+        element.classList.add("neutral");
+    }
+}
+
 // Actualiza las tarjetas de la página de tasas de ahorro.
 function updateSavingsRates() {
     const month = getSelectedMonth();
@@ -907,8 +932,11 @@ function updateSavingsRates() {
     const budgetAmountElement = document.getElementById("savings-budget-amount");
     const budgetRateElement = document.getElementById("savings-budget-rate");
 
-    // COMPARACIONES
-    const differenceElement = document.getElementById("savings-rate-difference");
+    // ELEMENTOS DE COMPARACIÓN DEL HTML ACTUALIZADO
+    const differenceElement = document.getElementById(
+        "savings-rate-difference"
+    );
+
     const percentageDifferenceElement = document.getElementById(
         "savings-rate-percentage-difference"
     );
@@ -924,7 +952,10 @@ function updateSavingsRates() {
 
     if (realAmountElement) {
         realAmountElement.textContent = formatMoney(data.actualSavings);
-        realAmountElement.classList.toggle("negative", data.actualSavings < 0);
+        realAmountElement.classList.toggle(
+            "negative",
+            data.actualSavings < 0
+        );
     }
 
     if (realRateElement) {
@@ -960,42 +991,39 @@ function updateSavingsRates() {
         );
     }
 
+    // =====================================
     // DIFERENCIA MONETARIA
-    if (differenceElement) {
-        differenceElement.classList.remove(
-            "positive",
-            "negative",
-            "neutral"
-        );
+    // AHORRO REAL - AHORRO PRESUPUESTADO
+    // =====================================
 
+    if (differenceElement) {
         if (data.savingsDifference !== null) {
             const difference = data.savingsDifference;
 
             differenceElement.textContent =
                 `${difference > 0 ? "+" : ""}${formatMoney(difference)}`;
 
-            if (difference > 0) {
-                differenceElement.classList.add("positive");
-            } else if (difference < 0) {
-                differenceElement.classList.add("negative");
-            } else {
-                differenceElement.classList.add("neutral");
-            }
+            setSavingsComparisonColor(
+                differenceElement,
+                difference
+            );
 
         } else {
             differenceElement.textContent = "No disponible";
-            differenceElement.classList.add("neutral");
+
+            setSavingsComparisonColor(
+                differenceElement,
+                null
+            );
         }
     }
 
+    // =====================================
     // DIFERENCIA EN PUNTOS PORCENTUALES
-    if (percentageDifferenceElement) {
-        percentageDifferenceElement.classList.remove(
-            "positive",
-            "negative",
-            "neutral"
-        );
+    // TASA REAL - TASA PRESUPUESTADA
+    // =====================================
 
+    if (percentageDifferenceElement) {
         if (
             data.actualRate !== null &&
             data.budgetedRate !== null
@@ -1006,22 +1034,24 @@ function updateSavingsRates() {
             percentageDifferenceElement.textContent =
                 `${percentageDifference > 0 ? "+" : ""}${percentageDifference.toFixed(1)} puntos porcentuales`;
 
-            if (percentageDifference > 0) {
-                percentageDifferenceElement.classList.add("positive");
-            } else if (percentageDifference < 0) {
-                percentageDifferenceElement.classList.add("negative");
-            } else {
-                percentageDifferenceElement.classList.add("neutral");
-            }
+            setSavingsComparisonColor(
+                percentageDifferenceElement,
+                percentageDifference
+            );
 
         } else {
             percentageDifferenceElement.textContent = "No disponible";
-            percentageDifferenceElement.classList.add("neutral");
+
+            setSavingsComparisonColor(
+                percentageDifferenceElement,
+                null
+            );
         }
     }
 
     updateSavingsRateChart();
 }
+
 // Genera la evolución de los últimos 12 meses con datos disponibles.
 // El mismo criterio de préstamos se aplica a todos los meses.
 function updateSavingsRateChart() {
