@@ -1548,3 +1548,37 @@ input {
         padding: 15px;
     }
 }
+/* =====================================
+   COMPARACIÓN DE TASAS DE AHORRO
+===================================== */
+
+.savings-comparison-value,
+.savings-comparison-percentage {
+    display: block;
+    font-weight: 700;
+    margin-top: 5px;
+    color: #ffffff;
+}
+
+.savings-comparison-value {
+    font-size: 1.15rem;
+}
+
+.savings-comparison-percentage {
+    font-size: 0.9rem;
+}
+
+.savings-comparison-value.positive,
+.savings-comparison-percentage.positive {
+    color: #22c55e !important;
+}
+
+.savings-comparison-value.negative,
+.savings-comparison-percentage.negative {
+    color: #ef4444 !important;
+}
+
+.savings-comparison-value.neutral,
+.savings-comparison-percentage.neutral {
+    color: #ffffff !important;
+}
