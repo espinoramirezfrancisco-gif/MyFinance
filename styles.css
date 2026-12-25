@@ -1715,8 +1715,16 @@ input {
 }
 
 /* Diferencia monetaria: siempre blanca */
-.highlight-card #savings-rate-difference {
-    color: #ffffff !important;
+.highlight-card #savings-rate-difference.positive {
+    color: var(--green) !important;
+}
+
+.highlight-card #savings-rate-difference.negative {
+    color: var(--red) !important;
+}
+
+.highlight-card #savings-rate-difference.neutral {
+    color: rgba(255, 255, 255, 0.85) !important;
 }
 
 /* Porcentaje: conserva los colores de desempeño */
