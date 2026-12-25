@@ -1,9 +1,10 @@
-```html
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#243b64">
     <title>MyFinance | Control Financiero</title>
     <link rel="stylesheet" href="styles.css">
 </head>
@@ -13,8 +14,25 @@
     <!-- HEADER -->
     <header class="header">
         <div class="header-content">
+
             <div class="brand">
+
+                <!-- BOTÓN MENÚ MÓVIL -->
+                <button
+                    type="button"
+                    id="sidebar-toggle"
+                    class="menu-toggle"
+                    aria-label="Abrir menú"
+                    aria-expanded="false"
+                    aria-controls="sidebar"
+                >
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+
                 <div class="brand-icon">M</div>
+
                 <div>
                     <h1>MyFinance</h1>
                     <span>Tu control financiero personal</span>
@@ -27,317 +45,638 @@
                 <label for="excel-file" class="import-button">
                     <span>↑</span> Importar Excel
                 </label>
-                <input type="file" id="excel-file" accept=".xlsx,.xls" hidden>
+
+                <input
+                    type="file"
+                    id="excel-file"
+                    accept=".xlsx,.xls"
+                    hidden
+                >
             </div>
+
         </div>
     </header>
 
-    <main class="container">
+    <!-- FONDO PARA CERRAR MENÚ MÓVIL -->
+    <button
+        type="button"
+        id="sidebar-backdrop"
+        class="sidebar-backdrop"
+        aria-label="Cerrar menú"
+        tabindex="-1"
+    ></button>
 
-        <!-- BIENVENIDA -->
-        <section class="welcome-section">
-            <div>
-                <h2>Mi panorama financiero</h2>
-                <p>Conoce, organiza y controla tu dinero.</p>
+    <!-- ESTRUCTURA PRINCIPAL -->
+    <div class="app-layout">
+
+        <!-- MENÚ LATERAL -->
+        <aside
+            class="sidebar"
+            id="sidebar"
+            aria-label="Navegación principal"
+        >
+
+            <div class="sidebar-heading">
+                <span class="sidebar-label">MENÚ PRINCIPAL</span>
             </div>
 
-            <div class="welcome-actions">
-                <div class="last-update">
-                    Última actualización:
-                    <strong id="last-update-date">Sin registros</strong>
-                </div>
+            <nav class="sidebar-nav">
 
-                <div class="month-selector">
-                    <label for="selected-month">Mes seleccionado</label>
-                    <input type="month" id="selected-month">
-                </div>
-            </div>
-        </section>
-
-        <!-- RESUMEN RÁPIDO -->
-        <section class="section quick-summary-section">
-            <div class="section-heading">
-                <div>
-                    <h2>Resumen rápido</h2>
-                    <p>El estado de tu presupuesto durante el mes.</p>
-                </div>
-            </div>
-
-            <div class="summary-grid">
-                <div class="summary-card">
-                    <span class="card-label">Presupuesto total</span>
-                    <h3 id="total-budget">$0.00</h3>
-                </div>
-
-                <div class="summary-card">
-                    <span class="card-label">Gasto acumulado</span>
-                    <h3 id="total-spent">$0.00</h3>
-                </div>
-
-                <div class="summary-card highlight-card">
-                    <span class="card-label">Disponible para gastar</span>
-                    <h3 id="total-available">$0.00</h3>
-
-                    <label class="toggle-option" for="loan-toggle">
-                        <input type="checkbox" id="loan-toggle">
-                        <span>Considerar préstamos</span>
-                    </label>
-                </div>
-
-                <div class="summary-card">
-                    <span class="card-label">Presupuesto utilizado</span>
-                    <h3 id="budget-usage">0%</h3>
-                </div>
-            </div>
-        </section>
-
-        <!-- PRESUPUESTO -->
-        <section class="section">
-            <div class="section-heading">
-                <div>
-                    <h2>Presupuesto por categoría</h2>
-                    <p>Seguimiento de tus gastos y límites mensuales.</p>
-                </div>
-            </div>
-
-            <div class="content-card">
-
-                <div id="budget-list" class="budget-list">
-                    <div class="empty-state">
-                        Importa tu archivo Excel para visualizar tus movimientos.
-                    </div>
-                </div>
-
-                <!-- CONTENEDOR DEL DETALLE DE CATEGORÍA -->
-                <div
-                    id="category-detail"
-                    class="category-detail"
-                    aria-live="polite"
-                    hidden
+                <!-- PATRIMONIO -->
+                <button
+                    type="button"
+                    class="nav-link active"
+                    data-page="page-net-worth"
+                    aria-current="page"
                 >
-                    <div class="card-header">
-                        <div>
-                            <h3 id="category-detail-name">Movimientos de la categoría</h3>
-                            <span class="item-subtitle" id="category-detail-subtitle">
-                                Selecciona una categoría para consultar sus gastos.
-                            </span>
-                        </div>
-                    </div>
+                    <span class="nav-icon">◈</span>
+                    <span class="nav-text">Patrimonio</span>
+                </button>
 
-                    <div class="category-detail-summary">
-                        <span class="card-label">Gasto total de la categoría</span>
-                        <h3 id="category-detail-total">$0.00</h3>
-                    </div>
+                <!-- PRESUPUESTO -->
+                <button
+                    type="button"
+                    class="nav-link"
+                    data-page="page-budget"
+                >
+                    <span class="nav-icon">▤</span>
+                    <span class="nav-text">Presupuesto vs. Gastos</span>
+                </button>
 
-                    <div class="movement-table-container">
-                        <table class="movement-table">
-                            <thead>
-                                <tr>
-                                    <th>Fecha</th>
-                                    <th>Descripción</th>
-                                    <th class="amount-column">Importe</th>
-                                </tr>
-                            </thead>
+                <!-- PROVISIONES -->
+                <button
+                    type="button"
+                    class="nav-link"
+                    data-page="page-provisions"
+                >
+                    <span class="nav-icon">◷</span>
+                    <span class="nav-text">Provisiones</span>
+                </button>
 
-                            <tbody id="category-movements-list">
-                                <tr>
-                                    <td colspan="3" class="empty-state">
-                                        Selecciona una categoría.
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+            </nav>
 
+            <div class="sidebar-footer">
+                <span class="sidebar-footer-brand">MYFINANCE</span>
+                <span>Control financiero personal</span>
             </div>
-        </section>
 
-        <!-- PROVISIONES -->
-        <section class="section">
-            <div class="section-heading">
+        </aside>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="container">
+
+            <!-- BIENVENIDA Y FILTROS COMUNES -->
+            <section class="welcome-section">
+
                 <div>
-                    <h2>Mis provisiones</h2>
-                    <p>Dinero reservado para objetivos y gastos futuros.</p>
-                </div>
-            </div>
-
-            <div class="summary-grid">
-                <div class="summary-card highlight-card">
-                    <span class="card-label">Total reservado</span>
-                    <h3 id="total-reserved">$0.00</h3>
+                    <h2>Mi panorama financiero</h2>
+                    <p>Conoce, organiza y controla tu dinero.</p>
                 </div>
 
-                <div class="summary-card">
-                    <span class="card-label">Número de provisiones</span>
-                    <h3 id="provision-count">0</h3>
-                </div>
-            </div>
+                <div class="welcome-actions">
 
-            <div class="content-card">
-                <div class="card-header">
-                    <h3>Detalle de provisiones</h3>
-                    <span class="item-subtitle">
-                        Selecciona una provisión para consultar sus movimientos.
-                    </span>
-                </div>
-
-                <div id="provision-list" class="provision-list">
-                    <div class="empty-state">
-                        No hay provisiones registradas.
-                    </div>
-                </div>
-
-                <!-- CONTENEDOR DEL DETALLE DE PROVISIÓN -->
-                <div id="provision-detail" class="provision-detail" hidden>
-
-                    <div class="card-header">
-                        <h3 id="provision-detail-name">Selecciona una provisión</h3>
+                    <div class="last-update">
+                        Última actualización:
+                        <strong id="last-update-date">
+                            Sin registros
+                        </strong>
                     </div>
 
-                    <div class="summary-grid">
-                        <div class="summary-card">
-                            <span class="card-label">Saldo disponible</span>
-                            <h3 id="provision-detail-balance">$0.00</h3>
-                        </div>
+                    <div class="month-selector">
+                        <label for="selected-month">
+                            Mes seleccionado
+                        </label>
 
-                        <div class="summary-card">
-                            <span class="card-label">Aportaciones del mes</span>
-                            <h3 id="provision-detail-contributions">$0.00</h3>
-                        </div>
+                        <input
+                            type="month"
+                            id="selected-month"
+                        >
+                    </div>
 
-                        <div class="summary-card">
-                            <span class="card-label">Compras del mes</span>
-                            <h3 id="provision-detail-purchases">$0.00</h3>
+                </div>
+
+            </section>
+
+            <!-- =================================
+                 PÁGINA 1: PATRIMONIO
+            ================================== -->
+            <div
+                id="page-net-worth"
+                class="dashboard-page"
+            >
+
+                <section class="section">
+
+                    <div class="section-heading">
+                        <div>
+                            <h2>Mi patrimonio</h2>
+                            <p>
+                                La evolución de tu patrimonio a través del tiempo.
+                            </p>
                         </div>
                     </div>
 
-                    <!-- HISTORIAL DE MOVIMIENTOS -->
-                    <div
-                        id="provision-movements-detail"
-                        class="provision-movements-detail"
-                    >
-                        <div class="card-header">
+                    <div class="net-worth-card">
+
+                        <!-- VALOR PRINCIPAL -->
+                        <div class="net-worth-header">
+
                             <div>
-                                <h3>Historial de movimientos</h3>
-                                <span class="item-subtitle">
-                                    Aportaciones y compras de esta provisión.
+                                <span class="card-label">
+                                    Fortuna neta actual
                                 </span>
+
+                                <h2 id="net-worth-value">
+                                    $0.00
+                                </h2>
+                            </div>
+
+                            <label
+                                class="toggle-option"
+                                for="provision-toggle"
+                            >
+                                <input
+                                    type="checkbox"
+                                    id="provision-toggle"
+                                    checked
+                                >
+
+                                <span>Considerar provisiones</span>
+                            </label>
+
+                        </div>
+
+                        <!-- INDICADORES -->
+                        <div class="net-worth-indicators">
+
+                            <div class="summary-card">
+                                <span class="card-label">
+                                    Variación respecto al mes anterior
+                                </span>
+
+                                <h3 id="net-worth-monthly-change">
+                                    $0.00
+                                </h3>
+
+                                <span
+                                    class="item-subtitle"
+                                    id="net-worth-monthly-percent"
+                                >
+                                    0.0%
+                                </span>
+                            </div>
+
+                            <div class="summary-card">
+                                <span class="card-label">
+                                    Variación acumulada desde el inicio
+                                </span>
+
+                                <h3 id="net-worth-accumulated-change">
+                                    $0.00
+                                </h3>
+
+                                <span
+                                    class="item-subtitle"
+                                    id="net-worth-accumulated-percent"
+                                >
+                                    0.0%
+                                </span>
+                            </div>
+
+                            <div class="summary-card">
+                                <span class="card-label">
+                                    Máximo histórico
+                                </span>
+
+                                <h3 id="net-worth-maximum">
+                                    $0.00
+                                </h3>
+
+                                <span
+                                    class="item-subtitle"
+                                    id="net-worth-maximum-date"
+                                >
+                                    Sin registros
+                                </span>
+                            </div>
+
+                            <div class="summary-card">
+                                <span class="card-label">
+                                    Tendencia patrimonial
+                                </span>
+
+                                <h3 id="net-worth-trend">
+                                    Sin datos
+                                </h3>
+
+                                <span
+                                    class="item-subtitle"
+                                    id="net-worth-trend-description"
+                                >
+                                    Esperando registros
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <!-- GRÁFICA -->
+                        <div class="chart-scroll-container">
+                            <div class="chart-container">
+                                <canvas id="net-worth-chart"></canvas>
                             </div>
                         </div>
 
-                        <div class="movement-table-container">
-                            <table class="movement-table">
-                                <thead>
-                                    <tr>
-                                        <th>Fecha</th>
-                                        <th>Tipo de movimiento</th>
-                                        <th class="amount-column">Importe</th>
-                                    </tr>
-                                </thead>
+                        <!-- DETALLE PATRIMONIAL -->
+                        <div class="net-worth-details">
 
-                                <tbody id="provision-movements-list">
-                                    <tr>
-                                        <td colspan="3" class="empty-state">
-                                            Selecciona una provisión para consultar sus movimientos.
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                            <div class="detail-item">
+                                <span class="card-label">Activos</span>
+                                <strong id="total-assets">
+                                    $0.00
+                                </strong>
+                            </div>
+
+                            <div class="detail-item">
+                                <span class="card-label">Pasivos</span>
+                                <strong id="total-liabilities">
+                                    $0.00
+                                </strong>
+                            </div>
+
+                            <div class="detail-item">
+                                <span class="card-label">Provisiones</span>
+                                <strong id="net-worth-provisions">
+                                    $0.00
+                                </strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+            <!-- =================================
+                 PÁGINA 2: PRESUPUESTO VS GASTOS
+            ================================== -->
+            <div
+                id="page-budget"
+                class="dashboard-page"
+                hidden
+            >
+
+                <!-- RESUMEN RÁPIDO -->
+                <section class="section quick-summary-section">
+
+                    <div class="section-heading">
+                        <div>
+                            <h2>Resumen rápido</h2>
+                            <p>
+                                El estado de tu presupuesto durante el mes.
+                            </p>
                         </div>
                     </div>
 
-                </div>
+                    <div class="summary-grid">
+
+                        <div class="summary-card">
+                            <span class="card-label">
+                                Presupuesto total
+                            </span>
+
+                            <h3 id="total-budget">
+                                $0.00
+                            </h3>
+                        </div>
+
+                        <div class="summary-card">
+                            <span class="card-label">
+                                Gasto acumulado
+                            </span>
+
+                            <h3 id="total-spent">
+                                $0.00
+                            </h3>
+                        </div>
+
+                        <div class="summary-card highlight-card">
+                            <span class="card-label">
+                                Disponible para gastar
+                            </span>
+
+                            <h3 id="total-available">
+                                $0.00
+                            </h3>
+
+                            <label
+                                class="toggle-option"
+                                for="loan-toggle"
+                            >
+                                <input
+                                    type="checkbox"
+                                    id="loan-toggle"
+                                >
+
+                                <span>Considerar préstamos</span>
+                            </label>
+
+                        </div>
+
+                        <div class="summary-card">
+                            <span class="card-label">
+                                Presupuesto utilizado
+                            </span>
+
+                            <h3 id="budget-usage">
+                                0%
+                            </h3>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- PRESUPUESTO POR CATEGORÍA -->
+                <section class="section">
+
+                    <div class="section-heading">
+                        <div>
+                            <h2>Presupuesto por categoría</h2>
+                            <p>
+                                Seguimiento de tus gastos y límites mensuales.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="content-card">
+
+                        <div
+                            id="budget-list"
+                            class="budget-list"
+                        >
+                            <div class="empty-state">
+                                Importa tu archivo Excel para visualizar tus movimientos.
+                            </div>
+                        </div>
+
+                        <!-- DETALLE DE CATEGORÍA -->
+                        <div
+                            id="category-detail"
+                            class="category-detail"
+                            aria-live="polite"
+                            hidden
+                        >
+
+                            <div class="card-header">
+
+                                <div>
+                                    <h3 id="category-detail-name">
+                                        Movimientos de la categoría
+                                    </h3>
+
+                                    <span
+                                        class="item-subtitle"
+                                        id="category-detail-subtitle"
+                                    >
+                                        Selecciona una categoría para consultar sus gastos.
+                                    </span>
+                                </div>
+
+                            </div>
+
+                            <div class="category-detail-summary">
+
+                                <span class="card-label">
+                                    Gasto total de la categoría
+                                </span>
+
+                                <h3 id="category-detail-total">
+                                    $0.00
+                                </h3>
+
+                            </div>
+
+                            <div class="movement-table-container">
+
+                                <table class="movement-table">
+
+                                    <thead>
+                                        <tr>
+                                            <th>Fecha</th>
+                                            <th>Descripción</th>
+                                            <th class="amount-column">
+                                                Importe
+                                            </th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody id="category-movements-list">
+                                        <tr>
+                                            <td colspan="3" class="empty-state">
+                                                Selecciona una categoría.
+                                            </td>
+                                        </tr>
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
             </div>
-        </section>
 
-        <!-- FORTUNA NETA -->
-        <section class="section">
-            <div class="section-heading">
-                <div>
-                    <h2>Fortuna neta</h2>
-                    <p>La evolución de tu patrimonio a través del tiempo.</p>
-                </div>
+            <!-- =================================
+                 PÁGINA 3: PROVISIONES
+            ================================== -->
+            <div
+                id="page-provisions"
+                class="dashboard-page"
+                hidden
+            >
+
+                <section class="section">
+
+                    <div class="section-heading">
+                        <div>
+                            <h2>Mis provisiones</h2>
+                            <p>
+                                Dinero reservado para objetivos y gastos futuros.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- RESUMEN DE PROVISIONES -->
+                    <div class="summary-grid">
+
+                        <div class="summary-card highlight-card">
+                            <span class="card-label">
+                                Total reservado
+                            </span>
+
+                            <h3 id="total-reserved">
+                                $0.00
+                            </h3>
+                        </div>
+
+                        <div class="summary-card">
+                            <span class="card-label">
+                                Número de provisiones
+                            </span>
+
+                            <h3 id="provision-count">
+                                0
+                            </h3>
+                        </div>
+
+                    </div>
+
+                    <!-- LISTADO Y DETALLE -->
+                    <div class="content-card">
+
+                        <div class="card-header">
+
+                            <h3>Detalle de provisiones</h3>
+
+                            <span class="item-subtitle">
+                                Selecciona una provisión para consultar sus movimientos.
+                            </span>
+
+                        </div>
+
+                        <div
+                            id="provision-list"
+                            class="provision-list"
+                        >
+                            <div class="empty-state">
+                                No hay provisiones registradas.
+                            </div>
+                        </div>
+
+                        <!-- DETALLE DE PROVISIÓN -->
+                        <div
+                            id="provision-detail"
+                            class="provision-detail"
+                            hidden
+                        >
+
+                            <div class="card-header">
+                                <h3 id="provision-detail-name">
+                                    Selecciona una provisión
+                                </h3>
+                            </div>
+
+                            <!-- INDICADORES -->
+                            <div class="summary-grid">
+
+                                <div class="summary-card">
+                                    <span class="card-label">
+                                        Saldo disponible
+                                    </span>
+
+                                    <h3 id="provision-detail-balance">
+                                        $0.00
+                                    </h3>
+                                </div>
+
+                                <div class="summary-card">
+                                    <span class="card-label">
+                                        Aportaciones del mes
+                                    </span>
+
+                                    <h3 id="provision-detail-contributions">
+                                        $0.00
+                                    </h3>
+                                </div>
+
+                                <div class="summary-card">
+                                    <span class="card-label">
+                                        Compras del mes
+                                    </span>
+
+                                    <h3 id="provision-detail-purchases">
+                                        $0.00
+                                    </h3>
+                                </div>
+
+                            </div>
+
+                            <!-- HISTORIAL -->
+                            <div
+                                id="provision-movements-detail"
+                                class="provision-movements-detail"
+                            >
+
+                                <div class="card-header">
+
+                                    <div>
+                                        <h3>Historial de movimientos</h3>
+
+                                        <span class="item-subtitle">
+                                            Aportaciones y compras de esta provisión.
+                                        </span>
+                                    </div>
+
+                                </div>
+
+                                <div class="movement-table-container">
+
+                                    <table class="movement-table">
+
+                                        <thead>
+                                            <tr>
+                                                <th>Fecha</th>
+                                                <th>Tipo de movimiento</th>
+                                                <th class="amount-column">
+                                                    Importe
+                                                </th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody id="provision-movements-list">
+                                            <tr>
+                                                <td colspan="3" class="empty-state">
+                                                    Selecciona una provisión para consultar sus movimientos.
+                                                </td>
+                                            </tr>
+                                        </tbody>
+
+                                    </table>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
             </div>
 
-            <div class="net-worth-card">
-                <div class="net-worth-header">
-                    <div>
-                        <span class="card-label">Fortuna neta actual</span>
-                        <h2 id="net-worth-value">$0.00</h2>
-                    </div>
+            <!-- =================================
+                 FOOTER
+            ================================== -->
+            <footer class="footer">
 
-                    <label class="toggle-option" for="provision-toggle">
-                        <input type="checkbox" id="provision-toggle" checked>
-                        <span>Considerar provisiones</span>
-                    </label>
-                </div>
+                <span id="import-status">
+                    Importa tu archivo Excel para comenzar.
+                </span>
 
-                <!-- INDICADORES -->
-                <div class="net-worth-indicators">
-                    <div class="summary-card">
-                        <span class="card-label">Variación respecto al mes anterior</span>
-                        <h3 id="net-worth-monthly-change">$0.00</h3>
-                        <span class="item-subtitle" id="net-worth-monthly-percent">0.0%</span>
-                    </div>
+                <span>MyFinance</span>
 
-                    <div class="summary-card">
-                        <span class="card-label">Variación acumulada desde el inicio</span>
-                        <h3 id="net-worth-accumulated-change">$0.00</h3>
-                        <span class="item-subtitle" id="net-worth-accumulated-percent">0.0%</span>
-                    </div>
+            </footer>
 
-                    <div class="summary-card">
-                        <span class="card-label">Máximo histórico</span>
-                        <h3 id="net-worth-maximum">$0.00</h3>
-                        <span class="item-subtitle" id="net-worth-maximum-date">Sin registros</span>
-                    </div>
+        </main>
 
-                    <div class="summary-card">
-                        <span class="card-label">Tendencia patrimonial</span>
-                        <h3 id="net-worth-trend">Sin datos</h3>
-                        <span class="item-subtitle" id="net-worth-trend-description">
-                            Esperando registros
-                        </span>
-                    </div>
-                </div>
-
-                <!-- GRÁFICA -->
-                <div class="chart-scroll-container">
-    <div class="chart-container">
-        <canvas id="net-worth-chart"></canvas>
     </div>
-</div>
-
-                <!-- DETALLE PATRIMONIAL -->
-                <div class="net-worth-details">
-                    <div class="detail-item">
-                        <span class="card-label">Activos</span>
-                        <strong id="total-assets">$0.00</strong>
-                    </div>
-
-                    <div class="detail-item">
-                        <span class="card-label">Pasivos</span>
-                        <strong id="total-liabilities">$0.00</strong>
-                    </div>
-
-                    <div class="detail-item">
-                        <span class="card-label">Provisiones</span>
-                        <strong id="net-worth-provisions">$0.00</strong>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ESTADO DE IMPORTACIÓN -->
-        <footer class="footer">
-            <span id="import-status">
-                Importa tu archivo Excel para comenzar.
-            </span>
-            <span>MyFinance</span>
-        </footer>
-
-    </main>
 
     <!-- LIBRERÍAS -->
     <script src="libraries/xlsx.full.min.js"></script>
@@ -348,4 +687,3 @@
 
 </body>
 </html>
-```

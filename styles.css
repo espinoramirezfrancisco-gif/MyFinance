@@ -19,6 +19,11 @@
     --red-light: #fceaea;
     --radius: 16px;
     --shadow: 0 5px 20px rgba(31, 48, 76, 0.05);
+
+    --sidebar-width: 245px;
+    --sidebar-background: #172943;
+    --sidebar-text: #c3cede;
+    --sidebar-active: #2d466d;
 }
 
 * {
@@ -48,6 +53,8 @@ input {
 ===================================== */
 
 .header {
+    position: relative;
+    z-index: 20;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
 }
@@ -79,6 +86,7 @@ input {
     font-size: 22px;
     font-weight: 700;
     border-radius: 12px;
+    flex-shrink: 0;
 }
 
 .brand h1 {
@@ -118,14 +126,188 @@ input {
     background: #182b4d;
 }
 
+/* BOTÓN DE MENÚ MÓVIL */
+
+.menu-toggle {
+    display: none;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: white;
+    color: var(--primary);
+    font-size: 22px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.menu-toggle:hover {
+    background: var(--primary-light);
+}
+
 /* =====================================
-   CONTENEDOR PRINCIPAL
+   ESTRUCTURA PRINCIPAL Y SIDEBAR
 ===================================== */
 
+.app-layout {
+    display: grid;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    min-height: calc(100vh - 78px);
+    align-items: stretch;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    width: var(--sidebar-width);
+    height: calc(100vh - 0px);
+    min-height: 500px;
+    padding: 28px 16px;
+    background: var(--sidebar-background);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+}
+
+.sidebar-heading {
+    padding: 0 12px;
+    margin-bottom: 30px;
+}
+
+.sidebar-heading span {
+    display: block;
+    color: #91a2bd;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+}
+
+.sidebar-heading h2 {
+    margin-top: 7px;
+    color: white;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.sidebar-label {
+    padding: 0 12px;
+    margin-bottom: 9px;
+    color: #8294af;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+}
+
+.nav-link {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 14px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--sidebar-text);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.nav-link:hover {
+    background: rgba(255, 255, 255, 0.07);
+    color: white;
+}
+
+.nav-link.active {
+    background: var(--sidebar-active);
+    border-color: rgba(255, 255, 255, 0.08);
+    color: white;
+}
+
+.nav-link:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 3px;
+}
+
+.nav-icon {
+    width: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding: 18px 12px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    color: #91a2bd;
+    font-size: 11px;
+}
+
+/* FONDO DEL MENÚ MÓVIL */
+
+.sidebar-backdrop {
+    display: none;
+}
+
+/* CONTENIDO PRINCIPAL */
+
 .container {
+    width: 100%;
     max-width: 1200px;
+    min-width: 0;
     margin: 0 auto;
     padding: 30px 24px 45px;
+}
+
+.app-layout > .container {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 30px clamp(16px, 3vw, 38px) 45px;
+    min-width: 0;
+}
+
+/* =====================================
+   PÁGINAS DEL DASHBOARD
+===================================== */
+
+.dashboard-page {
+    min-width: 0;
+    animation: pageAppear 0.2s ease;
+}
+
+@keyframes pageAppear {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* =====================================
@@ -150,6 +332,24 @@ input {
 .welcome-section p {
     font-size: 14px;
     color: var(--muted);
+}
+
+.welcome-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.last-update {
+    color: var(--muted);
+    font-size: 0.8rem;
+    text-align: right;
+}
+
+.last-update strong {
+    color: var(--text);
+    font-weight: 600;
 }
 
 .month-selector {
@@ -695,13 +895,51 @@ input {
 }
 
 /* =====================================
-   GRÁFICA
+   INDICADORES DE FORTUNA NETA
 ===================================== */
+
+.net-worth-indicators {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 22px;
+    margin-bottom: 25px;
+}
+
+.net-worth-indicators .summary-card {
+    padding: 17px;
+    box-shadow: none;
+    background: #fafbfd;
+}
+
+.net-worth-indicators .summary-card h3 {
+    font-size: 20px;
+    overflow-wrap: anywhere;
+}
+
+.net-worth-indicators .item-subtitle {
+    display: block;
+    margin-top: 6px;
+}
+
+/* =====================================
+   GRÁFICA Y DESPLAZAMIENTO HORIZONTAL
+===================================== */
+
+.chart-scroll-container {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    padding-bottom: 5px;
+}
 
 .chart-container {
     position: relative;
     width: 100%;
-    height: 310px;
+    min-width: 100%;
+    height: 350px;
     margin: 25px 0 20px;
 }
 
@@ -743,38 +981,19 @@ input {
 }
 
 /* =====================================
-   INDICADORES DE FORTUNA NETA
-===================================== */
-
-.net-worth-indicators {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
-    margin-top: 22px;
-    margin-bottom: 25px;
-}
-
-.net-worth-indicators .summary-card {
-    padding: 17px;
-    box-shadow: none;
-    background: #fafbfd;
-}
-
-.net-worth-indicators .summary-card h3 {
-    font-size: 20px;
-    overflow-wrap: anywhere;
-}
-
-.net-worth-indicators .item-subtitle {
-    display: block;
-    margin-top: 6px;
-}
-
-/* =====================================
    RESPONSIVE - TABLETS
 ===================================== */
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
+    :root {
+        --sidebar-width: 215px;
+    }
+
+    .app-layout > .container {
+        padding-left: 22px;
+        padding-right: 22px;
+    }
+
     .summary-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -785,23 +1004,90 @@ input {
 }
 
 /* =====================================
-   RESPONSIVE - CELULARES
+   RESPONSIVE - CELULARES Y TABLETS
 ===================================== */
 
-@media (max-width: 600px) {
-    .header-content {
-        flex-direction: column;
-        align-items: flex-start;
+@media (max-width: 768px) {
+
+    /* La estructura deja de tener dos columnas */
+    .app-layout {
+        display: block;
+        min-height: auto;
     }
 
-    .header-actions {
-        width: 100%;
-        justify-content: space-between;
-        flex-wrap: wrap;
+    /* Botón hamburguesa */
+    .menu-toggle {
+        display: inline-flex;
+    }
+
+    .header-content {
+        padding: 13px 16px;
+        gap: 12px;
+    }
+
+    .brand {
+        gap: 10px;
+    }
+
+    .brand-icon {
+        width: 39px;
+        height: 39px;
+        font-size: 20px;
+    }
+
+    .brand h1 {
+        font-size: 18px;
+    }
+
+    /* Menú lateral desplegable */
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(285px, 85vw);
+        height: 100dvh;
+        min-height: 0;
+        padding: 25px 16px;
+        overflow-y: auto;
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+        z-index: 1001;
+        box-shadow: 8px 0 30px rgba(0, 0, 0, 0.15);
+    }
+
+    body.sidebar-open .sidebar {
+        transform: translateX(0);
+    }
+
+    /* Fondo oscuro al abrir el menú */
+    .sidebar-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        border: none;
+        background: rgba(10, 20, 35, 0.48);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    body.sidebar-open .sidebar-backdrop {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    body.sidebar-open {
+        overflow: hidden;
+    }
+
+    .app-layout > .container {
+        padding: 22px 18px 35px;
     }
 
     .container {
-        padding: 22px 15px 35px;
+        padding: 22px 18px 35px;
     }
 
     .welcome-section {
@@ -811,6 +1097,15 @@ input {
 
     .welcome-section h2 {
         font-size: 22px;
+    }
+
+    .welcome-actions {
+        width: 100%;
+        align-items: flex-start;
+    }
+
+    .last-update {
+        text-align: left;
     }
 
     .month-selector {
@@ -826,7 +1121,7 @@ input {
     }
 
     .summary-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
     }
 
@@ -855,8 +1150,15 @@ input {
         font-size: 25px;
     }
 
+    /* Gráfica desplazable en celular */
+    .chart-scroll-container {
+        padding-bottom: 10px;
+    }
+
     .chart-container {
-        height: 250px;
+        width: 900px;
+        min-width: 900px;
+        height: 320px;
     }
 
     .net-worth-details {
@@ -869,7 +1171,7 @@ input {
     }
 
     .net-worth-indicators {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .category-detail-header {
@@ -896,12 +1198,64 @@ input {
 }
 
 /* =====================================
+   RESPONSIVE - CELULARES PEQUEÑOS
+===================================== */
+
+@media (max-width: 600px) {
+
+    .header-content {
+        flex-wrap: wrap;
+    }
+
+    .header-actions {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        padding-left: 52px;
+    }
+
+    .summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .net-worth-indicators {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome-section h2 {
+        font-size: 21px;
+    }
+
+    .section-heading h2 {
+        font-size: 17px;
+    }
+
+    .item-top {
+        gap: 8px;
+    }
+
+    .net-worth-header h2 {
+        font-size: 24px;
+    }
+}
+
+/* =====================================
    PANTALLAS MUY PEQUEÑAS
 ===================================== */
 
 @media (max-width: 360px) {
+
     .brand h1 {
-        font-size: 18px;
+        font-size: 17px;
+    }
+
+    .brand span {
+        font-size: 10px;
+    }
+
+    .menu-toggle {
+        width: 36px;
+        height: 36px;
     }
 
     .import-button {
@@ -912,48 +1266,9 @@ input {
     .item-name {
         font-size: 13px;
     }
-}
-.welcome-actions {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 10px;
-}
 
-.last-update {
-    color: var(--muted);
-    font-size: 0.8rem;
-    text-align: right;
-}
-
-.last-update strong {
-    color: var(--text);
-    font-weight: 600;
-}
-/* DESPLAZAMIENTO HORIZONTAL DE LA GRÁFICA */
-.chart-scroll-container {
-    width: 100%;
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
-}
-
-.chart-container {
-    position: relative;
-    min-width: 100%;
-    height: 350px;
-}
-
-/* En celulares */
-@media (max-width: 768px) {
-    .chart-container {
-        width: 900px;
-        min-width: 900px;
-        height: 320px;
-    }
-
-    .chart-scroll-container {
-        padding-bottom: 10px;
+    .app-layout > .container {
+        padding-left: 13px;
+        padding-right: 13px;
     }
 }

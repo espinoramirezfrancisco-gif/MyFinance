@@ -113,6 +113,7 @@ function formatDate(date) {
         year: "numeric"
     });
 }
+
 function updateLastUpdateDate() {
     const element = document.getElementById("last-update-date");
 
@@ -132,6 +133,7 @@ function updateLastUpdateDate() {
 
     element.textContent = formatDate(latestDate);
 }
+
 function getMonthKey(date) {
     if (!date) return "";
 
@@ -142,7 +144,8 @@ function getMonthKey(date) {
 }
 
 function getSelectedMonth() {
-    return document.getElementById("selected-month").value;
+    const element = document.getElementById("selected-month");
+    return element ? element.value : "";
 }
 
 function getMonthStart(month) {
@@ -189,108 +192,220 @@ function normalizeProvisionType(value) {
 }
 
 // =====================================
+// NAVEGACIÓN ENTRE PÁGINAS
+// =====================================
+
+function showPage(pageId) {
+    const pages = document.querySelectorAll(".dashboard-page");
+    const navButtons = document.querySelectorAll(".nav-link");
+
+    const targetPage = document.getElementById(pageId);
+
+    if (!targetPage || !targetPage.classList.contains("dashboard-page")) {
+        console.warn("No se encontró la página:", pageId);
+        return;
+    }
+
+    // Mostrar únicamente la página seleccionada
+    pages.forEach(page => {
+        page.hidden = page.id !== pageId;
+    });
+
+    // Actualizar botón activo
+    navButtons.forEach(button => {
+        const isActive = button.dataset.page === pageId;
+
+        button.classList.toggle("active", isActive);
+
+        if (isActive) {
+            button.setAttribute("aria-current", "page");
+        } else {
+            button.removeAttribute("aria-current");
+        }
+    });
+
+    // Cerrar menú móvil
+    closeSidebar();
+
+    // Redimensionar gráfica al mostrar Patrimonio
+    if (pageId === "page-net-worth") {
+        requestAnimationFrame(() => {
+            if (netWorthChart) {
+                netWorthChart.resize();
+            }
+        });
+    }
+}
+
+function openSidebar() {
+    document.body.classList.add("sidebar-open");
+
+    const toggle = document.getElementById("sidebar-toggle");
+
+    if (toggle) {
+        toggle.setAttribute("aria-expanded", "true");
+    }
+}
+
+function closeSidebar() {
+    document.body.classList.remove("sidebar-open");
+
+    const toggle = document.getElementById("sidebar-toggle");
+
+    if (toggle) {
+        toggle.setAttribute("aria-expanded", "false");
+    }
+}
+
+function initializeNavigation() {
+    const navButtons = document.querySelectorAll(".nav-link");
+    const sidebarToggle = document.getElementById("sidebar-toggle");
+    const sidebarBackdrop = document.getElementById("sidebar-backdrop");
+
+    // Navegación entre módulos
+    navButtons.forEach(button => {
+        button.addEventListener("click", function() {
+            const pageId = this.dataset.page;
+
+            if (pageId) {
+                showPage(pageId);
+            }
+        });
+    });
+
+    // Abrir y cerrar menú móvil
+    if (sidebarToggle) {
+        sidebarToggle.addEventListener("click", function() {
+            const isOpen = document.body.classList.contains("sidebar-open");
+
+            if (isOpen) {
+                closeSidebar();
+            } else {
+                openSidebar();
+            }
+        });
+    }
+
+    // Cerrar menú al pulsar el fondo
+    if (sidebarBackdrop) {
+        sidebarBackdrop.addEventListener("click", closeSidebar);
+    }
+
+    // Estado inicial: Patrimonio
+    const initialPage = document.getElementById("page-net-worth");
+
+    if (initialPage) {
+        showPage("page-net-worth");
+    }
+}
+
+// =====================================
 // IMPORTACIÓN DEL EXCEL
 // =====================================
 
-document.getElementById("excel-file").addEventListener(
-    "change",
-    async function(event) {
-        const file = event.target.files[0];
+const excelFileInput = document.getElementById("excel-file");
 
-        if (!file) return;
+if (excelFileInput) {
+    excelFileInput.addEventListener(
+        "change",
+        async function(event) {
+            const file = event.target.files[0];
 
-        try {
-            const buffer = await file.arrayBuffer();
+            if (!file) return;
 
-            const workbook = XLSX.read(buffer, {
-                type: "array",
-                cellDates: true
-            });
+            try {
+                const buffer = await file.arrayBuffer();
 
-            const requiredSheets = [
-                "Presupuestos",
-                "Provisiones",
-                "Patrimonio",
-                "Movimientos"
-            ];
+                const workbook = XLSX.read(buffer, {
+                    type: "array",
+                    cellDates: true
+                });
 
-            const missingSheets = requiredSheets.filter(
-                name => !workbook.SheetNames.includes(name)
-            );
+                const requiredSheets = [
+                    "Presupuestos",
+                    "Provisiones",
+                    "Patrimonio",
+                    "Movimientos"
+                ];
 
-            if (missingSheets.length > 0) {
-                throw new Error(
-                    "Faltan estas hojas: " + missingSheets.join(", ")
+                const missingSheets = requiredSheets.filter(
+                    name => !workbook.SheetNames.includes(name)
                 );
+
+                if (missingSheets.length > 0) {
+                    throw new Error(
+                        "Faltan estas hojas: " + missingSheets.join(", ")
+                    );
+                }
+
+                function readSheet(name) {
+                    return XLSX.utils.sheet_to_json(
+                        workbook.Sheets[name],
+                        {
+                            defval: "",
+                            raw: true
+                        }
+                    );
+                }
+
+                const budgetsRaw = readSheet("Presupuestos");
+                const provisionsRaw = readSheet("Provisiones");
+                const netWorthRaw = readSheet("Patrimonio");
+                const movementsRaw = readSheet("Movimientos");
+
+                financialData.budgets = budgetsRaw.map(row => ({
+                    month: String(row.Mes).trim(),
+                    category: String(row["Categoría"]).trim(),
+                    budget: parseNumber(row.Presupuesto)
+                })).filter(row => row.month && row.category);
+
+                financialData.provisions = provisionsRaw.map(row => ({
+                    date: parseDate(row.Fecha),
+                    name: String(row["Provisión"]).trim(),
+                    type: String(row.Tipo).trim(),
+                    amount: parseNumber(row.Importe)
+                })).filter(row => row.date && row.name);
+
+                financialData.netWorth = netWorthRaw.map(row => ({
+                    date: parseDate(row.Fecha),
+                    assets: parseNumber(row.Activos),
+                    liabilities: parseNumber(row.Pasivos),
+                    provisions: parseNumber(row.Provisiones)
+                })).filter(row => row.date);
+
+                financialData.movements = movementsRaw.map(row => ({
+                    date: parseDate(row.Fecha),
+                    category: String(row["Categoría"]).trim(),
+                    description: String(row["Descripción"]).trim(),
+                    amount: parseNumber(row.Importe)
+                })).filter(row => row.date && row.category);
+
+                selectedProvisionName = null;
+                selectedCategoryName = null;
+
+                updateDashboard();
+
+                document.getElementById("import-status").textContent =
+                    "Guardando información en Google Drive...";
+
+                await saveDriveData();
+
+                document.getElementById("import-status").textContent =
+                    `Archivo cargado y sincronizado: ${file.name}`;
+
+            } catch (error) {
+                console.error("Error al importar o guardar Excel:", error);
+
+                alert("No se pudo completar la operación: " + error.message);
+
+                document.getElementById("import-status").textContent =
+                    "Error al importar o sincronizar el archivo.";
+            } finally {
+                event.target.value = "";
             }
-
-            function readSheet(name) {
-                return XLSX.utils.sheet_to_json(
-                    workbook.Sheets[name],
-                    {
-                        defval: "",
-                        raw: true
-                    }
-                );
-            }
-
-            const budgetsRaw = readSheet("Presupuestos");
-            const provisionsRaw = readSheet("Provisiones");
-            const netWorthRaw = readSheet("Patrimonio");
-            const movementsRaw = readSheet("Movimientos");
-
-            financialData.budgets = budgetsRaw.map(row => ({
-                month: String(row.Mes).trim(),
-                category: String(row["Categoría"]).trim(),
-                budget: parseNumber(row.Presupuesto)
-            })).filter(row => row.month && row.category);
-
-            financialData.provisions = provisionsRaw.map(row => ({
-                date: parseDate(row.Fecha),
-                name: String(row["Provisión"]).trim(),
-                type: String(row.Tipo).trim(),
-                amount: parseNumber(row.Importe)
-            })).filter(row => row.date && row.name);
-
-            financialData.netWorth = netWorthRaw.map(row => ({
-                date: parseDate(row.Fecha),
-                assets: parseNumber(row.Activos),
-                liabilities: parseNumber(row.Pasivos),
-                provisions: parseNumber(row.Provisiones)
-            })).filter(row => row.date);
-
-            financialData.movements = movementsRaw.map(row => ({
-                date: parseDate(row.Fecha),
-                category: String(row["Categoría"]).trim(),
-                description: String(row["Descripción"]).trim(),
-                amount: parseNumber(row.Importe)
-            })).filter(row => row.date && row.category);
-
-            selectedProvisionName = null;
-            selectedCategoryName = null;
-
-            updateDashboard();
-
-            document.getElementById("import-status").textContent =
-                "Guardando información en Google Drive...";
-
-            await saveDriveData();
-
-            document.getElementById("import-status").textContent =
-                `Archivo cargado y sincronizado: ${file.name}`;
-
-        } catch (error) {
-            console.error("Error al importar o guardar Excel:", error);
-
-            alert("No se pudo completar la operación: " + error.message);
-
-            document.getElementById("import-status").textContent =
-                "Error al importar o sincronizar el archivo.";
-        } finally {
-            event.target.value = "";
         }
-    }
-);
+    );
+}
 
 // =====================================
 // RESUMEN RÁPIDO Y PRESUPUESTOS
@@ -330,18 +445,23 @@ function updateBudgets() {
         ? (totalSpent / totalBudget) * 100
         : 0;
 
-    document.getElementById("total-budget").textContent =
-        formatMoney(totalBudget);
-
-    document.getElementById("total-spent").textContent =
-        formatMoney(totalSpent);
-
+    const totalBudgetElement = document.getElementById("total-budget");
+    const totalSpentElement = document.getElementById("total-spent");
     const availableElement = document.getElementById("total-available");
-
-    availableElement.textContent = formatMoney(totalAvailable);
-    availableElement.classList.toggle("negative", totalAvailable < 0);
-
     const usageElement = document.getElementById("budget-usage");
+
+    if (totalBudgetElement) {
+        totalBudgetElement.textContent = formatMoney(totalBudget);
+    }
+
+    if (totalSpentElement) {
+        totalSpentElement.textContent = formatMoney(totalSpent);
+    }
+
+    if (availableElement) {
+        availableElement.textContent = formatMoney(totalAvailable);
+        availableElement.classList.toggle("negative", totalAvailable < 0);
+    }
 
     if (usageElement) {
         usageElement.textContent = `${budgetUsage.toFixed(1)}%`;
@@ -349,6 +469,8 @@ function updateBudgets() {
     }
 
     const list = document.getElementById("budget-list");
+
+    if (!list) return;
 
     if (
         categoryDetailElement &&
@@ -602,41 +724,45 @@ function hideCategoryDetail() {
 // SELECCIÓN DE CATEGORÍAS
 // =====================================
 
-document.getElementById("budget-list").addEventListener(
-    "click",
-    function(event) {
-        const item = event.target.closest("[data-category]");
+const budgetListElement = document.getElementById("budget-list");
 
-        if (!item || !this.contains(item)) return;
+if (budgetListElement) {
+    budgetListElement.addEventListener(
+        "click",
+        function(event) {
+            const item = event.target.closest("[data-category]");
 
-        const category = item.dataset.category;
+            if (!item || !this.contains(item)) return;
 
-        selectedCategoryName =
-            selectedCategoryName === category ? null : category;
+            const category = item.dataset.category;
 
-        updateBudgets();
-    }
-);
+            selectedCategoryName =
+                selectedCategoryName === category ? null : category;
 
-document.getElementById("budget-list").addEventListener(
-    "keydown",
-    function(event) {
-        if (event.key !== "Enter" && event.key !== " ") return;
+            updateBudgets();
+        }
+    );
 
-        const item = event.target.closest("[data-category]");
+    budgetListElement.addEventListener(
+        "keydown",
+        function(event) {
+            if (event.key !== "Enter" && event.key !== " ") return;
 
-        if (!item || !this.contains(item)) return;
+            const item = event.target.closest("[data-category]");
 
-        event.preventDefault();
+            if (!item || !this.contains(item)) return;
 
-        const category = item.dataset.category;
+            event.preventDefault();
 
-        selectedCategoryName =
-            selectedCategoryName === category ? null : category;
+            const category = item.dataset.category;
 
-        updateBudgets();
-    }
-);
+            selectedCategoryName =
+                selectedCategoryName === category ? null : category;
+
+            updateBudgets();
+        }
+    );
+}
 
 // =====================================
 // PROVISIONES
@@ -652,8 +778,8 @@ function updateProvisions() {
 
     const list = document.getElementById("provision-list");
 
-    // Si el detalle está dentro de la lista,
-    // devolverlo antes de reconstruir list.innerHTML.
+    if (!list) return;
+
     if (
         provisionDetailElement &&
         provisionDetailElement.parentElement === list
@@ -730,11 +856,16 @@ function updateProvisions() {
         0
     );
 
-    document.getElementById("total-reserved").textContent =
-        formatMoney(totalReserved);
+    const totalReservedElement = document.getElementById("total-reserved");
+    const provisionCountElement = document.getElementById("provision-count");
 
-    document.getElementById("provision-count").textContent =
-        provisionBalances.length;
+    if (totalReservedElement) {
+        totalReservedElement.textContent = formatMoney(totalReserved);
+    }
+
+    if (provisionCountElement) {
+        provisionCountElement.textContent = provisionBalances.length;
+    }
 
     if (provisionBalances.length === 0) {
         selectedProvisionName = null;
@@ -754,8 +885,6 @@ function updateProvisions() {
         return;
     }
 
-    // Si la provisión seleccionada ya no existe en el mes,
-    // cerrar el detalle en lugar de seleccionar otra automáticamente.
     const selectedExists = provisionBalances.some(
         item => item.name === selectedProvisionName
     );
@@ -938,26 +1067,31 @@ function renderProvisionMovements(provisionName) {
     }).join("");
 }
 
+// =====================================
 // SELECCIÓN DE PROVISIONES
-document.getElementById("provision-list").addEventListener(
-    "click",
-    function(event) {
-        const button = event.target.closest("[data-provision]");
+// =====================================
 
-        if (!button || !this.contains(button)) return;
+const provisionListElement = document.getElementById("provision-list");
 
-        const provisionName = button.dataset.provision;
+if (provisionListElement) {
+    provisionListElement.addEventListener(
+        "click",
+        function(event) {
+            const button = event.target.closest("[data-provision]");
 
-        // Segundo clic en la misma provisión: cerrar detalle.
-        // Clic en otra provisión: cambiar el detalle seleccionado.
-        selectedProvisionName =
-            selectedProvisionName === provisionName
-                ? null
-                : provisionName;
+            if (!button || !this.contains(button)) return;
 
-        updateProvisions();
-    }
-);
+            const provisionName = button.dataset.provision;
+
+            selectedProvisionName =
+                selectedProvisionName === provisionName
+                    ? null
+                    : provisionName;
+
+            updateProvisions();
+        }
+    );
+}
 
 // =====================================
 // FORTUNA NETA
@@ -999,7 +1133,7 @@ function updateNetWorth() {
     );
 
     const toggle = document.getElementById("provision-toggle");
-    const includeProvisions = toggle.checked;
+    const includeProvisions = toggle ? toggle.checked : false;
 
     const current = history.length > 0
         ? history[history.length - 1]
@@ -1010,17 +1144,15 @@ function updateNetWorth() {
         : null;
 
     if (!current) {
-        document.getElementById("net-worth-value").textContent =
-            formatMoney(0);
+        const valueElement = document.getElementById("net-worth-value");
+        const assetsElement = document.getElementById("total-assets");
+        const liabilitiesElement = document.getElementById("total-liabilities");
+        const provisionsElement = document.getElementById("net-worth-provisions");
 
-        document.getElementById("total-assets").textContent =
-            formatMoney(0);
-
-        document.getElementById("total-liabilities").textContent =
-            formatMoney(0);
-
-        document.getElementById("net-worth-provisions").textContent =
-            formatMoney(0);
+        if (valueElement) valueElement.textContent = formatMoney(0);
+        if (assetsElement) assetsElement.textContent = formatMoney(0);
+        if (liabilitiesElement) liabilitiesElement.textContent = formatMoney(0);
+        if (provisionsElement) provisionsElement.textContent = formatMoney(0);
 
         resetNetWorthIndicators();
         drawNetWorthChart([]);
@@ -1145,7 +1277,7 @@ function drawNetWorthChart(history) {
     const ctx = canvas.getContext("2d");
 
     const toggle = document.getElementById("provision-toggle");
-    const includeProvisions = toggle.checked;
+    const includeProvisions = toggle ? toggle.checked : false;
 
     const labels = history.map(item =>
         item.date.toLocaleDateString("es-MX", {
@@ -1153,6 +1285,8 @@ function drawNetWorthChart(history) {
             year: "numeric"
         })
     );
+
+    const dates = history.map(item => item.date);
 
     const values = history.map(item =>
         calculateNetWorth(item, includeProvisions)
@@ -1181,36 +1315,33 @@ function drawNetWorthChart(history) {
             }]
         },
 
-       options: {
-    responsive: true,
-    maintainAspectRatio: false,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
 
-    interaction: {
-        mode: "index",
-        intersect: false
-    },
+            interaction: {
+                mode: "index",
+                intersect: false
+            },
 
-    plugins: {
-        legend: {
-            display: false
-        },
+            plugins: {
+                legend: {
+                    display: false
+                },
 
-        tooltip: {
-    callbacks: {
-        title: function(context) {
-            const index = context[0].dataIndex;
-            const date = financialData.netWorth[index].date;
+                tooltip: {
+                    callbacks: {
+                        title: function(context) {
+                            const index = context[0].dataIndex;
+                            return formatDate(dates[index]);
+                        },
 
-            return formatDate(date);
-        },
-
-        label: function(context) {
-            return formatMoney(context.raw);
-        }
-    }
-}
-    },
-
+                        label: function(context) {
+                            return formatMoney(context.raw);
+                        }
+                    }
+                }
+            },
 
             scales: {
                 y: {
@@ -1234,6 +1365,8 @@ function drawNetWorthChart(history) {
 function setIndicator(id, value) {
     const element = document.getElementById(id);
 
+    if (!element) return;
+
     element.textContent =
         `${value > 0 ? "+" : ""}${formatMoney(value)}`;
 
@@ -1252,6 +1385,8 @@ function updateTrend(change) {
     const description = document.getElementById(
         "net-worth-trend-description"
     );
+
+    if (!trend || !description) return;
 
     trend.classList.remove("positive", "negative");
 
@@ -1292,29 +1427,23 @@ function resetNetWorthIndicators() {
     ids.forEach(id => {
         const element = document.getElementById(id);
 
+        if (!element) return;
+
         element.textContent = formatMoney(0);
         element.classList.remove("positive", "negative");
     });
 
-    document.getElementById(
-        "net-worth-monthly-percent"
-    ).textContent = "Sin registros";
+    const monthlyPercent = document.getElementById("net-worth-monthly-percent");
+    const accumulatedPercent = document.getElementById("net-worth-accumulated-percent");
+    const maximumDate = document.getElementById("net-worth-maximum-date");
+    const trend = document.getElementById("net-worth-trend");
+    const trendDescription = document.getElementById("net-worth-trend-description");
 
-    document.getElementById(
-        "net-worth-accumulated-percent"
-    ).textContent = "Sin registros";
-
-    document.getElementById(
-        "net-worth-maximum-date"
-    ).textContent = "Sin registros";
-
-    document.getElementById(
-        "net-worth-trend"
-    ).textContent = "Sin datos";
-
-    document.getElementById(
-        "net-worth-trend-description"
-    ).textContent = "Esperando registros";
+    if (monthlyPercent) monthlyPercent.textContent = "Sin registros";
+    if (accumulatedPercent) accumulatedPercent.textContent = "Sin registros";
+    if (maximumDate) maximumDate.textContent = "Sin registros";
+    if (trend) trend.textContent = "Sin datos";
+    if (trendDescription) trendDescription.textContent = "Esperando registros";
 }
 
 // =====================================
@@ -1460,20 +1589,30 @@ async function saveDriveData() {
 // CONTROLES
 // =====================================
 
-document.getElementById("selected-month").addEventListener(
-    "change",
-    updateDashboard
-);
+const selectedMonthElement = document.getElementById("selected-month");
+const provisionToggleElement = document.getElementById("provision-toggle");
+const loanToggleElement = document.getElementById("loan-toggle");
 
-document.getElementById("provision-toggle").addEventListener(
-    "change",
-    updateNetWorth
-);
+if (selectedMonthElement) {
+    selectedMonthElement.addEventListener(
+        "change",
+        updateDashboard
+    );
+}
 
-document.getElementById("loan-toggle").addEventListener(
-    "change",
-    updateBudgets
-);
+if (provisionToggleElement) {
+    provisionToggleElement.addEventListener(
+        "change",
+        updateNetWorth
+    );
+}
+
+if (loanToggleElement) {
+    loanToggleElement.addEventListener(
+        "change",
+        updateBudgets
+    );
+}
 
 // =====================================
 // INICIALIZACIÓN
@@ -1482,17 +1621,23 @@ document.getElementById("loan-toggle").addEventListener(
 function initializeDashboard() {
     const today = new Date();
 
-    document.getElementById("current-date").textContent =
-        today.toLocaleDateString("es-MX", {
-            day: "numeric",
-            month: "long",
-            year: "numeric"
-        });
+    const currentDateElement = document.getElementById("current-date");
 
-    document.getElementById("selected-month").value =
-        getMonthKey(today);
+    if (currentDateElement) {
+        currentDateElement.textContent =
+            today.toLocaleDateString("es-MX", {
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+            });
+    }
+
+    if (selectedMonthElement) {
+        selectedMonthElement.value = getMonthKey(today);
+    }
 
     updateDashboard();
+    initializeNavigation();
 }
 
 initializeDashboard();
