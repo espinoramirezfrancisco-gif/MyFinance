@@ -1196,12 +1196,19 @@ function drawNetWorthChart(history) {
         },
 
         tooltip: {
-            callbacks: {
-                label: function(context) {
-                    return formatMoney(context.raw);
-                }
-            }
+    callbacks: {
+        title: function(context) {
+            const index = context[0].dataIndex;
+            const date = financialData.netWorth[index].date;
+
+            return formatDate(date);
+        },
+
+        label: function(context) {
+            return formatMoney(context.raw);
         }
+    }
+}
     },
 
 
